@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Proyecto de compiladores (en proceso)
+title: Reproducción del artículo "The Neural Compiler"
 date: 2026-11-05 07:31:00-0500
 description: Se documenta todo el proceso de trabajo realizado para el proyecto
   de compiladores.
@@ -12,85 +12,16 @@ related_posts: false
 citation: true
 ---
 
-Preparación de proyecto: ideas de aplicaciones útiles de compiladores
+Aplicación útil de la teoría de compiladores.
 
 ---
 
 <details>
 <summary>
-1° Idea: Compilador y Optimizador de Circuitos Cuánticos
+Plan: Reproducción de "The Neural Compiler" y visualizador de su AST.
 </summary>
 
-#### 1. Frontend: Lexer, Parser y AST
-
-El compilador debe comenzar leyendo un archivo de texto con un subconjunto simplificado de **OpenQASM** o un formato JSON estructurado.
-
-- **Ejemplo de entrada (Mini-QASM):**
-
-```qasm
-OPENQASM 2.0;
-qreg q[3];
-h q[0];
-cx q[0], q[1];
-cx q[1], q[2];
-measure q[0] -> c[0];
-```
-
-- **Diseño del Lexer y Parser:** usar herramientas como ANTLR, PLY (Python).
-- **Estructura del AST:** Cada instrucción del lenguaje se convierte en un nodo del árbol sintáctico (`GateNode`, `DeclareRegNode`, `MeasureNode`).
-
----
-
-#### 2. Representación Intermedia: El Grafo de Flujo (DAG)
-
-Una vez validada la sintaxis, el compilador traduce el AST a una Representación Intermedia basada en un **Grafo Acíclico Dirigido (DAG)**, que es superior a una lista lineal de instrucciones para optimizar circuitos cuánticos.
-
-- **Nodos ($V$):** Cada nodo representa una puerta cuántica (ej. `H`, `CNOT`, `X`) con sus atributos (matriz asociada, qubits afectados).
-- **Aristas ($E$):** Representan la **línea de tiempo (lifeline)** de cada qubit individual. Una arista dirigida desde la puerta $A$ hasta la puerta $B$ en el qubit $q$ significa que $B$ debe ejecutarse estrictamente después de $A$ sobre ese mismo qubit.
-
----
-
-#### 3. Análisis Semántico y Verificación Unitaria
-
-Durante esta fase, el compilador actúa como un validador estricto:
-
-1. **Verificación de Índices:** Comprueba que si el registro cuántico tiene tamaño $N$, ningún comando intente operar sobre un qubit $q[k]$ donde $k \ge N$.
-2. **Verificación de Unitaridad:** En la física cuántica, todas las puertas (excepto la medición) deben ser **operadores unitarios** (su matriz conjugada transpuesta debe ser su inversa: $U^\dagger U = I$). El compilador puede verificar mediante multiplicación de matrices que las puertas personalizadas cumplan con esta propiedad.
-
----
-
-#### 4. Optimizaciones Matemáticas (Fase 1 - Reducción de Puertas)
-
-Esta fase recorre el DAG buscando patrones algebraicos que puedan simplificarse aplicando identidades de matrices unitarias:
-
-- **Anulación de Inversas:** Dos puertas de Hadamard consecutivas en el mismo qubit se cancelan ($H \cdot H = I$). El compilador elimina ambos nodos del DAG.
-- **Fusión de Rotaciones de Fase:** Si hay múltiples puertas de rotación ($R_z(\theta_1)$ y $R_z(\theta_2)$) seguidas sobre el mismo qubit, se fusionan en una sola: $R_z(\theta_1 + \theta_2)$.
-
----
-
-#### 5. Qubit Mapping y Routing.
-
-Aquí se adapta el software al hardware real.
-
-- **El Problema:** Se tiene un grafo de topología física de la computadora cuántica (por ejemplo, una rejilla lineal $0 - 1 - 2 - 3$). El programa lógico pide un `CNOT` entre el qubit $0$ y el $3$, pero no están conectados físicamente.
-- **Solución (Qubit Routing):**
-
-1. El compilador define una **función de mapeo** $\pi: V_{virtual} \to V_{physical}$.
-2. Cuando encuentra un `CNOT` entre qubits virtuales cuyos equivalentes físicos no son adyacentes en el grafo de hardware, el compilador debe **añadir puertas SWAP** para desplazar los datos hasta que queden adyacentes.
-3. Cada `SWAP` se descompone en tres puertas `CNOT`, lo que aumenta el costo del circuito.
-
----
-
-#### 6. Posible Aporte: Optimizador Heurístico de SWAP (A* o Recocido Simulado)
-
-Dado que minimizar el número de puertas `SWAP` es un problema NP-hard, el **aporte propio** consistiriá en implementar un algoritmo para decidir _dónde_ insertar los `SWAP`.
-</details>
-<details>
-<summary>
-2° Idea (escogida): Reproducción de "The Neural Compiler" + visualizador del AST
-</summary>
-
-Reproducir el compilador del artículo _The Neural Compiler_ (Sheneman, 2026): traduce expresiones matemáticas con sintaxis de **Scheme** a módulos de **PyTorch** (`nn.Module`) que calculan la expresión exactamente y se pueden derivar. Así una red neuronal puede usar una ecuación física conocida sin tener que aprenderla. Se entiende cada fase, se reproducen ejemplos y resultados del artículo, y se agrega un visualizador como aporte propio.
+Reproducir el compilador del artículo _The Neural Compiler_ (Sheneman, 2026): traduce expresiones matemáticas con sintaxis de **Scheme** a módulos de **PyTorch** (`nn.Module`) que calculan la expresión exactamente y se pueden derivar. Así una red neuronal puede usar una ecuación física conocida sin tener que aprenderla. Se entiende cada fase, se reproducen ejemplos y resultados del artículo, y se agrega un visualizador del AST como aporte propio.
 
 ---
 
@@ -174,7 +105,7 @@ Resultados del artículo que se reproducen: recuperar constantes de 15 leyes de 
 
 ---
 
-#### 7. Aporte propio: visualizador de las fases del compilador
+#### 7. Aporte propio: visualizador de las fases del compilador. Por ahora se desarrollará solo el visualizador del AST.
 
 Hoy el compilador no muestra ninguna fase intermedia. El aporte es un módulo en Python que dibuja, para un mismo programa:
 
