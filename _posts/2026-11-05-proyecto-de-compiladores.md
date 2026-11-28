@@ -16,10 +16,7 @@ Aplicación útil de la teoría de compiladores.
 
 ---
 
-<details>
-<summary>
-Plan: Reproducción de "The Neural Compiler" y visualizador de su AST.
-</summary>
+Objetivo: Reproducción de "The Neural Compiler" y añadir un visualizador de su AST.
 
 Reproducir el compilador del artículo _The Neural Compiler_ (Sheneman, 2026): traduce expresiones matemáticas con sintaxis de **Scheme** a módulos de **PyTorch** (`nn.Module`) que calculan la expresión exactamente y se pueden derivar. Así una red neuronal puede usar una ecuación física conocida sin tener que aprenderla. Se entiende cada fase, se reproducen ejemplos y resultados del artículo, y se agrega un visualizador del AST como aporte propio.
 
@@ -105,22 +102,20 @@ Resultados del artículo que se reproducen: recuperar constantes de 15 leyes de 
 
 ---
 
-#### 7. Aporte propio: visualizador de las fases del compilador. Por ahora se desarrollará solo el visualizador del AST.
+#### 7. Aporte: visualizador de las fases del compilador. Por ahora se desarrollará solo el visualizador del AST.
 
-Hoy el compilador no muestra ninguna fase intermedia. El aporte es un módulo en Python que dibuja, para un mismo programa:
+Hoy el compilador no muestra ninguna fase intermedia. El aporte podría ser un módulo en Python que dibuja, para un mismo programa:
 
 1. el **AST**;
 2. el **ANF**;
 3. el **grafo de cómputo**, con el valor de cada nodo al evaluar;
 4. la **secuencia de instrucciones**.
 
-Librerías: `graphviz` o `networkx` + `matplotlib`. Sirve para entender el compilador y para el video, que pide mostrar qué ocurre en cada fase.
-
-</details>
+Librerías: `graphviz` o `networkx` + `matplotlib`. para entender el compilador y para mostrar qué ocurre en cada fase en el video.
 
 <details>
 <summary>
-2° idea Repositorio y código: recuento de los archivos disponibles
+Recuento de los archivos disponibles en Github. Sección hecha con Claude code.
 </summary>
 
 #### 1. Referencias
