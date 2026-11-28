@@ -51,9 +51,9 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/publications/";
           },
-        },{id: "post-proyecto-de-compiladores-en-proceso",
+        },{id: "post-reproducción-del-artículo-quot-the-neural-compiler-quot",
         
-          title: "Proyecto de compiladores (en proceso)",
+          title: "Reproducción del artículo &quot;The Neural Compiler&quot;",
         
         description: "Se documenta todo el proceso de trabajo realizado para el proyecto de compiladores.",
         section: "Posts",
