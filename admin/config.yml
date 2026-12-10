@@ -57,7 +57,13 @@ collections:
       - label: Computación
         field: categories
         pattern: computation
-      - label: Otras áreas
+      - label: Proyectos
+        field: categories
+        pattern: projects
+      - label: Proyectos con Claude
+        field: categories
+        pattern: claude-projects
+      - label: Filosofía
         field: categories
         pattern: other-areas
     editor:
@@ -83,7 +89,9 @@ collections:
         options:
           - { label: Matemáticas, value: mathematics }
           - { label: Computación, value: computation }
-          - { label: Otras áreas, value: other-areas }
+          - { label: Proyectos, value: projects }
+          - { label: Proyectos con Claude, value: claude-projects }
+          - { label: Filosofía, value: other-areas }
       - name: tags
         label: Etiquetas
         widget: string
