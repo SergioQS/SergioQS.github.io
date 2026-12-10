@@ -67,10 +67,6 @@
     margin-bottom: 1rem;
   }
 
-  .activity-filters {
-    margin-bottom: 1rem;
-  }
-
   .post-feed-item {
     border-color: var(--hero-border-color);
 
@@ -89,11 +85,6 @@
 
   .post-feed-date {
     color: var(--hero-date-color);
-  }
-
-  .activity-filter {
-    border-color: var(--hero-border-color);
-    color: var(--hero-text-color);
   }
 
   .post-feed-item:hover .post-feed-title {
@@ -266,38 +257,44 @@ a.news-title {
   }
 }
 
-// Activity filter tabs
-.activity-filters {
+// Recent activity: arrows to move between pages of posts (_layouts/about.liquid)
+.feed-pager {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
 }
 
-.activity-filter {
-  background: transparent;
-  border: 1px solid var(--global-divider-color);
+.feed-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--global-text-color-light);
-  padding: 0.3rem 0.85rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-family: $font-family-sans-serif;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease-in-out;
 
-  &:hover {
-    border-color: var(--global-theme-color);
-    color: var(--global-theme-color);
+  svg {
+    width: 1.4rem;
+    height: 1.4rem;
   }
 
-  &.active {
-    background: var(--global-theme-color);
-    border-color: var(--global-theme-color);
-    color: var(--global-on-theme-color);
+  &:hover:not(:disabled) {
+    color: var(--global-text-color);
   }
 
-  // The label is a translated <span>; let it follow the button's color (base styles color every span)
-  span {
-    color: inherit;
+  &:focus-visible {
+    outline: 1px solid var(--global-theme-color);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: default;
   }
 }
 

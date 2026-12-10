@@ -11,7 +11,7 @@ lang_switch: { es: "Cambiar idioma", en: "Change language" }
 # Home page
 recent_activity: { es: "Actividad reciente", en: "Recent Activity" }
 filter_all: { es: "Todo", en: "All" }
-selected_publications: { es: "Publicaciones seleccionadas", en: "Selected Publications" }
+selected_publications: { es: "Artículos seleccionados", en: "Selected Articles" }
 news: { es: "Noticias", en: "News" }
 no_posts: { es: "Aún no hay publicaciones...", en: "No posts so far..." }
 

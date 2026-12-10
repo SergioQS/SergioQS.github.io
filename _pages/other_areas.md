@@ -4,7 +4,7 @@ permalink: /other-areas/
 title: Philosophy
 title_es: Filosofía
 nav: true
-nav_order: 5
+nav_order: 4
 nav_categories: [other-areas] # a post in these categories marks this menu link
 img: /assets/img/Other.jpeg
 ---

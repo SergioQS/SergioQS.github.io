@@ -4,7 +4,7 @@ permalink: /projects/
 title: Projects
 title_es: Proyectos
 nav: true
-nav_order: 4
+nav_order: 5
 nav_categories: [projects, claude-projects] # a post in these categories marks this menu link
 ---
 

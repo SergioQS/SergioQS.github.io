@@ -17,18 +17,43 @@ layout: default
 
       {% if page.latest_posts and page.latest_posts.enabled %}
         <div class="hero-activity">
-          <h2>{% include t.liquid k="recent_activity" %}</h2>
-          <div class="activity-filters">
-            <button class="activity-filter active" data-filter="all">{% include t.liquid k="filter_all" %}</button>
-            <button class="activity-filter" data-filter="mathematics">{% include t.liquid t=site.data.i18n.categories.mathematics %}</button>
-            <button class="activity-filter" data-filter="computation">{% include t.liquid t=site.data.i18n.categories.computation %}</button>
-            <button class="activity-filter" data-filter="projects">{% include t.liquid t=site.data.i18n.categories.projects %}</button>
-            <button class="activity-filter" data-filter="other-areas">{% include t.liquid t=site.data.i18n.categories.other-areas %}</button>
-            <button class="activity-filter" data-filter="wolfram">{% include t.liquid t=site.data.i18n.categories.wolfram %}</button>
-          </div>
-          <div id="activity-feed">
+          <h2 id="activity-title">{% include t.liquid k="recent_activity" %}</h2>
+          <div id="activity-feed" data-per-page="{{ page.latest_posts.per_page | default: 6 }}">
             {% include latest_posts.liquid %}
           </div>
+          <!-- Shown by the script below when there are more posts than fit on one page -->
+          <nav class="feed-pager" hidden>
+            <button type="button" class="feed-pager-btn" data-step="-1">
+              <span class="sr-only">{% include t.liquid es="Entradas más recientes" en="Newer posts" %}</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" />
+              </svg>
+            </button>
+            <button type="button" class="feed-pager-btn" data-step="1">
+              <span class="sr-only">{% include t.liquid es="Entradas anteriores" en="Older posts" %}</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" />
+              </svg>
+            </button>
+          </nav>
         </div>
       {% endif %}
     </div>
@@ -95,32 +120,42 @@ layout: default
 
 {% if page.latest_posts and page.latest_posts.enabled %}
   <script>
+    // Recent activity: show the posts a page at a time (newest first). The right arrow goes to
+    // older posts, the left arrow back to newer ones. Without JavaScript every post stays visible.
     document.addEventListener('DOMContentLoaded', function () {
-      var btns = document.querySelectorAll('.activity-filter');
-      var items = document.querySelectorAll('#activity-feed .post-feed-item');
-      btns.forEach(function (btn) {
+      var feed = document.getElementById('activity-feed');
+      var pager = document.querySelector('.feed-pager');
+      if (!feed || !pager) return;
+      var items = feed.querySelectorAll('.post-feed-item');
+      var perPage = parseInt(feed.getAttribute('data-per-page'), 10) || 6;
+      var pages = Math.ceil(items.length / perPage);
+      if (pages < 2) return;
+      var prev = pager.querySelector('[data-step="-1"]');
+      var next = pager.querySelector('[data-step="1"]');
+      var current = 0;
+
+      function show(p) {
+        current = p;
+        items.forEach(function (item, i) {
+          item.style.display = Math.floor(i / perPage) === p ? '' : 'none';
+        });
+        prev.disabled = p === 0;
+        next.disabled = p === pages - 1;
+      }
+
+      [prev, next].forEach(function (btn) {
         btn.addEventListener('click', function () {
-          btns.forEach(function (b) {
-            b.classList.remove('active');
-          });
-          btn.classList.add('active');
-          var f = btn.getAttribute('data-filter');
-          items.forEach(function (item) {
-            var cat = item.querySelector('.post-feed-category');
-            var catText = cat ? (cat.getAttribute('data-category') || cat.textContent).trim().toLowerCase() : '';
-            if (f === 'all') {
-              item.style.display = '';
-            } else if (f === 'wolfram') {
-              item.style.display = catText.indexOf('wolfram') !== -1 ? '' : 'none';
-            } else if (f === 'projects') {
-              // Projects holds both kinds: projects and mini projects made with Claude
-              item.style.display = catText === 'projects' || catText === 'claude-projects' ? '' : 'none';
-            } else {
-              item.style.display = catText === f || catText === f + 's' ? '' : 'none';
-            }
-          });
+          var p = current + parseInt(btn.getAttribute('data-step'), 10);
+          if (p < 0 || p >= pages) return;
+          show(p);
+          // Back to the top of the list, so the new page is read from its first post
+          var title = document.getElementById('activity-title');
+          if (title && title.getBoundingClientRect().top < 0) title.scrollIntoView({ block: 'start' });
         });
       });
+
+      pager.hidden = false;
+      show(0);
     });
   </script>
 {% endif %}

@@ -9,13 +9,12 @@ classes: about-wide
 img: /assets/img/KochStar.jpg
 img_light: /assets/img/WhiteKochStar.jpg # cover used in light mode
 subtitle: >
-  This is my personal lab. Here I write about what interests me in mathematics, computer science and philosophy, and about the nature of thought.
+  I like to write and to try to explain ideas I find interesting. This is a lab of projects and essays on mathematics, computer science, philosophy, and the nature of thought.
 subtitle_es: >
-  Este es mi laboratorio personal. Aquí escribo sobre lo que me interesa de las matemáticas, las ciencias de la computación y la filosofía, y sobre la naturaleza del pensamiento.
+  Me gusta escribir e intentar explicar ideas que me parecen interesantes. Este es un laboratorio de proyectos y ensayos sobre matemáticas, ciencias de la computación, filosofía, y la naturaleza del pensamiento.
 latest_posts:
   enabled: true
-  scrollable: true
-  limit: 15
+  per_page: 6 # the home page shows all posts, this many at a time, with arrows to the older ones
 selected_papers: true
 social: true
 ---
