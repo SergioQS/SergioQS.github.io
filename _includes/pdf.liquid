@@ -2,6 +2,7 @@
   A PDF shown inside a post, with links to open or download it.
     {% include pdf.liquid path="assets/pdf/MyFile.pdf" %}
     {% include pdf.liquid path="assets/pdf/Poster.pdf" pages="single" %}   one-page document (poster)
+    {% include pdf.liquid path="assets/pdf/Report.pdf" buttons=true %}     download / open as buttons
   Styles: .embedded-pdf in _sass/_custom-home.scss.
 {%- endcomment -%}
 {%- assign pdf_path = include.path | relative_url -%}
@@ -20,10 +21,21 @@
         <a href="{{ pdf_path }}" download>{% include t.liquid k="pdf_download" %}</a>
       </p>
     </object>
-    <p class="pdf-links">
-      <a href="{{ pdf_path }}" target="_blank" rel="noopener">{% include t.liquid k="pdf_open" %}</a> &middot;
-      <a href="{{ pdf_path }}" download>{% include t.liquid k="pdf_download" %}</a>
-    </p>
+    {%- if include.buttons -%}
+      <div class="notebook-actions pdf-buttons">
+        <a class="notebook-btn notebook-btn-primary" href="{{ pdf_path }}" download>
+          <i class="fa-solid fa-download" aria-hidden="true"></i> {% include t.liquid k="pdf_download" %}
+        </a>
+        <a class="notebook-btn" href="{{ pdf_path }}" target="_blank" rel="noopener">
+          <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> {% include t.liquid k="pdf_open" %}
+        </a>
+      </div>
+    {%- else -%}
+      <p class="pdf-links">
+        <a href="{{ pdf_path }}" target="_blank" rel="noopener">{% include t.liquid k="pdf_open" %}</a> &middot;
+        <a href="{{ pdf_path }}" download>{% include t.liquid k="pdf_download" %}</a>
+      </p>
+    {%- endif -%}
   </div>
 {%- else -%}
   <p>{% include t.liquid k="pdf_missing" %} ({{ include.path }})</p>

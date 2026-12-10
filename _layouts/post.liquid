@@ -58,10 +58,16 @@ layout: default
       {% if categories != '' %}
         &nbsp; &middot; &nbsp;
         {% for category in page.categories %}
+          {%- assign category_t = site.data.i18n.categories[category] -%}
+          {%- capture category_name -%}
+            {%- if category_t -%}{%- include t.liquid t=category_t -%}{%- else -%}{{ category }}{%- endif -%}
+          {%- endcapture -%}
           {% if url_beginning == '/blog/' %}
-            <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}"> <i class="fa-solid fa-tag fa-sm"></i> {{ category -}}</a>
+            <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">
+              <i class="fa-solid fa-tag fa-sm"></i> {{ category_name -}}
+            </a>
           {% else %}
-            <i class="fa-solid fa-tag fa-sm"></i> {{ category }}
+            <i class="fa-solid fa-tag fa-sm"></i> {{ category_name }}
           {% endif %}
           {% unless forloop.last %}
             &nbsp;

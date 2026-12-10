@@ -21,6 +21,7 @@ categories:
   computation: { es: "Computación", en: "Computation" }
   other-areas: { es: "Otras áreas", en: "Other" }
   other: { es: "Otros", en: "Other" }
+  claude-projects: { es: "Proyectos con Claude", en: "Mini Projects Using Claude" }
   wolfram: { es: "Wolfram", en: "Wolfram" }
 
 # Post feeds and posts

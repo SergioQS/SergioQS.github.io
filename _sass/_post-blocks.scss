@@ -1,0 +1,137 @@
+/*******************************************************************************
+ * Building blocks for posts written in HTML + Markdown (first used in the
+ * Neural Compiler post, _posts/2026-11-05-proyecto-de-compiladores.md):
+ *   <div class="embed-responsive embed-responsive-16by9 video-embed">  a YouTube video
+ *   <details class="example">            a numbered example that folds
+ *   <figure class="diagram [is-wide]">   a diagram (SVG) in a white frame; is-wide scrolls on phones
+ *   <div class="figure-grid">            diagrams two by two (one per row on phones)
+ *   <p class="ai-note">                  closing line on how AI was used
+ ******************************************************************************/
+
+#markdown-content {
+  .video-embed {
+    margin: 0 0 1rem;
+    border-radius: 6px;
+  }
+
+  .post-credits {
+    color: var(--global-text-color-light);
+    font-size: 0.85rem;
+  }
+
+  details.example {
+    margin: 0 0 0.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 6px;
+
+    > summary {
+      margin: 0 -1.1rem;
+      padding: 0.8rem 1.1rem;
+      font-family: $font-family-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    > summary:hover {
+      color: var(--global-theme-color);
+    }
+
+    &[open] {
+      padding-bottom: 0.4rem;
+
+      > summary {
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--global-divider-color);
+      }
+    }
+  }
+
+  .example-label {
+    margin: 0 0 0.4rem;
+    color: var(--global-text-color-light);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  figure.diagram {
+    margin: 0.5rem 0 1.5rem;
+
+    .diagram-frame {
+      display: block;
+      overflow-x: auto;
+      padding: 0.6rem;
+      border: 1px solid var(--global-divider-color);
+      border-radius: 6px;
+      // Graphviz draws on white
+      background: #ffffff;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 0;
+    }
+
+    figcaption {
+      margin-top: 0.6rem;
+      color: var(--global-text-color-light);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+  }
+
+  .figure-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0.5rem 0 1rem;
+
+    figure.diagram {
+      margin: 0;
+    }
+  }
+
+  .example-caption {
+    color: var(--global-text-color-light);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  // download / open buttons under an embedded PDF (pdf.liquid with buttons=true)
+  .pdf-buttons {
+    margin: 0.75rem 0 2rem;
+  }
+
+  .ai-note {
+    margin-top: 2.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--global-divider-color);
+    color: var(--global-text-color-light);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 576px) {
+    details.example {
+      padding: 0 0.75rem;
+
+      > summary {
+        margin: 0 -0.75rem;
+        padding: 0.75rem;
+      }
+    }
+
+    .figure-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // wide graphs keep a readable size and scroll sideways
+    figure.diagram.is-wide img {
+      width: 560px;
+      max-width: none;
+    }
+  }
+}

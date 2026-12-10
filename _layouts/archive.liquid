@@ -9,7 +9,11 @@ layout: default
   {%- endif -%}
   <header class="post-header">
     {% if page.type == 'categories' %}
-      <h1 class="post-title"><i class="fa-solid fa-tag fa-sm"></i> {{ page.title }}</h1>
+      {%- assign category_t = site.data.i18n.categories[page.title] -%}
+      <h1 class="post-title">
+        <i class="fa-solid fa-tag fa-sm"></i>
+        {% if category_t %}{% include t.liquid t=category_t %}{% else %}{{ page.title }}{% endif %}
+      </h1>
       <p class="post-description">
         {%- capture archive_es -%}{{ archive_items_es }} de esta categoría{%- endcapture -%}
         {%- capture archive_en -%}an archive of {{ page.collection_name }} in this category{%- endcapture -%}
