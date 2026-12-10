@@ -9,9 +9,9 @@ classes: about-wide
 img: /assets/img/KochStar.jpg
 img_light: /assets/img/WhiteKochStar.jpg # cover used in light mode
 subtitle: >
-  Mathematics, computation, and philosophy: articles and essays on the structure of the mathematical universe, the limits of code, and the nature of thought.
+  This is my personal lab. Here I write about what interests me in mathematics, computer science and philosophy, and about the nature of thought.
 subtitle_es: >
-  Matemáticas, computación y filosofía: Artículos y ensayos sobre la estructura del universo matemático, los límites del código y la naturaleza del pensamiento.
+  Este es mi laboratorio personal. Aquí escribo sobre lo que me interesa de las matemáticas, las ciencias de la computación y la filosofía, y sobre la naturaleza del pensamiento.
 latest_posts:
   enabled: true
   scrollable: true
