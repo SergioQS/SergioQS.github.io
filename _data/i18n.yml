@@ -28,6 +28,10 @@ min_read: { es: "min de lectura", en: "min read" }
 created_on: { es: "Publicado el", en: "Created on" }
 by: { es: "por", en: "by" }
 last_updated_on: { es: "actualizado el", en: "last updated on" }
+
+# Citation box at the end of posts (_includes/citation.liquid)
+cite_intro: { es: "Si te resultó útil, puedes citarlo así:", en: "If you found this useful, please cite this as:" }
+cite_bibtex: { es: "o como entrada BibTeX:", en: "or as a BibTeX entry:" }
 references: { es: "Referencias", en: "References" }
 enjoy_reading: { es: "¿Te gustó este artículo?", en: "Enjoy Reading This Article?" }
 more_articles: { es: "Aquí tienes otros artículos que podrían interesarte:", en: "Here are some more articles you might like to read next:" }

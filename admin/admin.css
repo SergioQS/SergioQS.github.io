@@ -34,10 +34,10 @@ html[data-theme="light"] {
   --p-border: #e5e0d7;
   --p-text: #1f1d1a;
   --p-text-light: #5e5a54;
-  --p-accent: #9a5617;
-  --p-accent-hover: #b3681e;
+  --p-accent: #b3681e;
+  --p-accent-hover: #9a5617;
   --p-on-accent: #ffffff;
-  --p-accent-soft: rgba(154, 86, 23, 0.12);
+  --p-accent-soft: rgba(179, 104, 30, 0.12);
   --p-danger: #c0392b;
   --p-danger-soft: rgba(192, 57, 43, 0.1);
   --p-success: #2e7d4f;

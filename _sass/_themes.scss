@@ -58,15 +58,15 @@
 }
 
 // Warm paper tones that go with the ochre accent and the Lora serif.
-// The accent is a deeper ochre than in dark mode so text keeps a 5:1+ contrast.
+// The accent is the same ochre as in dark mode; links darken slightly on hover.
 @mixin theme-light {
   color-scheme: light;
   --global-bg-color: #fbfaf7;
   --global-code-bg-color: #f2efe9;
   --global-text-color: #1f1d1a;
   --global-text-color-light: #5e5a54;
-  --global-theme-color: #9a5617;
-  --global-hover-color: #{$ochre-color};
+  --global-theme-color: #{$ochre-color};
+  --global-hover-color: #9a5617;
   --global-hover-text-color: #{$white-color};
   --global-footer-bg-color: #fbfaf7;
   --global-footer-text-color: #5e5a54;
