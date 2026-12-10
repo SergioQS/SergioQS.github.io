@@ -47,8 +47,8 @@
   // Text on top of the accent color (active filter button)
   --global-on-theme-color: #ffffff;
 
-  // Homepage cover: darkened fractal, light text
-  --hero-overlay: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.8) 60%, rgba(0, 0, 0, 0.92) 100%);
+  // Homepage cover: darkened fractal, light text (a lighter veil than before, so the fractal shows more)
+  --hero-overlay: linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.38) 30%, rgba(0, 0, 0, 0.62) 60%, rgba(0, 0, 0, 0.8) 100%);
   --hero-text-color: #ffffff;
   --hero-subtitle-color: rgba(255, 255, 255, 0.85);
   --hero-desc-color: rgba(255, 255, 255, 0.65);
@@ -104,9 +104,9 @@
   // that fades into the page background, so navbar, cover and page read as one surface.
   --hero-overlay: linear-gradient(
     to bottom,
-    rgba(251, 250, 247, 0.45) 0%,
-    rgba(251, 250, 247, 0.7) 30%,
-    rgba(251, 250, 247, 0.9) 60%,
+    rgba(251, 250, 247, 0.55) 0%,
+    rgba(251, 250, 247, 0.78) 30%,
+    rgba(251, 250, 247, 0.93) 60%,
     rgba(251, 250, 247, 1) 100%
   );
   --hero-text-color: #1f1d1a;

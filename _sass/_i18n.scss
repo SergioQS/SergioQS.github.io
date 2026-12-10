@@ -2,10 +2,10 @@
 
 .site-prefs {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.6rem;
   margin-left: auto;
-  margin-right: 0.75rem;
 }
 
 .lang-switch {
@@ -24,7 +24,7 @@
     transition: color 0.2s ease-in-out;
 
     &:hover {
-      color: var(--global-hover-color);
+      color: var(--global-text-color);
     }
 
     &:focus-visible {
@@ -33,8 +33,8 @@
     }
 
     &[aria-pressed="true"] {
-      color: var(--global-theme-color);
-      font-weight: 700;
+      color: var(--global-text-color);
+      font-weight: 600;
     }
   }
 
@@ -60,7 +60,7 @@
   transition: color 0.2s ease-in-out;
 
   &:hover {
-    color: var(--global-hover-color);
+    color: var(--global-text-color);
   }
 
   &:focus-visible {
@@ -87,14 +87,5 @@ html[data-theme="light"] .theme-toggle {
 
   .theme-toggle-icon-moon {
     display: block;
-  }
-}
-
-// On wide screens the switches sit at the far right, after the menu links
-@media (min-width: 992px) {
-  .site-prefs {
-    order: 3;
-    margin-left: 0.75rem;
-    margin-right: 0;
   }
 }

@@ -33,6 +33,19 @@ $max-content-width: {{ site.max_width }};
 // Post title styling
 .post-title {
   color: var(--global-theme-color);
+
+  // Page titles are written in both languages (<span class="l-es"> / <span class="l-en">):
+  // the spans keep the title's serif and color instead of the body text's
+  .l-es,
+  .l-en {
+    color: inherit;
+    font-family: inherit;
+  }
+}
+
+// Room between the menu and a page title when nothing (a cover image) comes before it
+.post > .post-header:first-child {
+  padding-top: 1.75rem;
 }
 
 // Post heading hierarchy
@@ -55,7 +68,7 @@ $max-content-width: {{ site.max_width }};
 }
 
 .post .header-bar h1 {
-  font-size: 1.8rem;
+  font-size: 1.5rem;
 }
 
 // Push quotes down
@@ -65,5 +78,5 @@ blockquote.quote-lower {
 
 // Content width: narrow for comfortable reading
 .container {
-  max-width: 1000px;
+  max-width: $max-content-width;
 }

@@ -5,6 +5,7 @@ title: Computation
 title_es: Computación
 nav: true
 nav_order: 3
+nav_categories: [computation] # a post in these categories marks this menu link
 img: /assets/img/LionResting.jpg
 ---
 
@@ -48,7 +49,7 @@ img: /assets/img/LionResting.jpg
         </div>
         {% if post.image %}
           <div class="post-feed-thumb">
-            <img src="{{ post.image | relative_url }}" alt="{{ post.title }}" loading="lazy" />
+            <img src="{{ post.image | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" />
           </div>
         {% endif %}
       </a>

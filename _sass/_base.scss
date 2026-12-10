@@ -42,6 +42,37 @@ h6 {
   font-family: $font-family-serif;
 }
 
+// A smaller heading scale than Bootstrap's (2.5 / 2 / 1.75 / 1.5 rem), so titles stay calm
+h1,
+.h1 {
+  font-size: 1.6rem;
+}
+
+h2,
+.h2 {
+  font-size: 1.3rem;
+}
+
+h3,
+.h3 {
+  font-size: 1.12rem;
+}
+
+h4,
+.h4 {
+  font-size: 1rem;
+}
+
+h5,
+.h5 {
+  font-size: 0.95rem;
+}
+
+h6,
+.h6 {
+  font-size: 0.9rem;
+}
+
 p,
 em,
 div,
@@ -273,6 +304,76 @@ ul.task-list input[type="checkbox"] {
       color: var(--global-theme-color);
       text-decoration: none;
     }
+  }
+}
+
+// Site menu (_includes/header.liquid): small text links on the left, the language and theme
+// switches on the right and a thin line below. The page being read is shown in the text color,
+// the other links in grey.
+
+.site-nav {
+  border-bottom: 1px solid var(--global-divider-color);
+  background-color: var(--global-bg-color);
+}
+
+.site-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.site-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+a.site-nav-link {
+  color: var(--global-text-color-light);
+  font-family: $font-family-sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: color 0.2s ease-in-out;
+
+  // The labels are <span class="l-es"> / <span class="l-en">, which otherwise take the text color
+  span {
+    color: inherit;
+    font-family: inherit;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &.active {
+    color: var(--global-text-color);
+    text-decoration: none;
+  }
+}
+
+// Phones: a little tighter, so the six links fit in two lines next to the switches
+@media (max-width: 576px) {
+  .site-nav-links {
+    gap: 0.3rem 0.95rem;
+  }
+
+  a.site-nav-link {
+    font-size: 0.8rem;
+  }
+
+  .site-nav-inner {
+    gap: 0.6rem;
   }
 }
 
@@ -612,12 +713,12 @@ footer.sticky-bottom {
 
   h1 {
     color: var(--global-theme-color);
-    font-size: 1.8rem;
+    font-size: 1.5rem;
   }
 
   h2 {
     color: var(--global-theme-color);
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: 400;
   }
 }
@@ -777,7 +878,7 @@ footer.sticky-bottom {
 
   h1 {
     color: var(--global-theme-color);
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     text-align: center;
     margin-top: 1em;
     margin-bottom: 1em;
@@ -787,7 +888,7 @@ footer.sticky-bottom {
     margin-bottom: 1rem;
 
     span {
-      font-size: 1.3rem;
+      font-size: 1.1rem;
     }
   }
 
@@ -1014,7 +1115,7 @@ progress {
   /* Positioning */
   position: fixed;
   left: 0;
-  top: 56px;
+  top: 0;
   z-index: 10;
 
   /* Dimensions */
@@ -1052,7 +1153,7 @@ progress::-moz-progress-bar {
   width: 100%;
   background-color: transparent;
   position: fixed;
-  top: 56px;
+  top: 0;
   left: 0;
   height: 5px;
   display: block;

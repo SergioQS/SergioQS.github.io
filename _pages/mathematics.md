@@ -5,6 +5,7 @@ title: Mathematics
 title_es: Matemáticas
 nav: true
 nav_order: 2
+nav_categories: [mathematics] # a post in these categories marks this menu link
 img: /assets/img/TormentaMarGalilea.jpg
 ---
 
@@ -50,7 +51,7 @@ img: /assets/img/TormentaMarGalilea.jpg
         </div>
         {% if post.image %}
           <div class="post-feed-thumb">
-            <img src="{{ post.image | relative_url }}" alt="{{ post.title }}" loading="lazy" />
+            <img src="{{ post.image | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" />
           </div>
         {% endif %}
       </a>

@@ -518,7 +518,13 @@
    * 5. Preview: the post as the site shows it
    * ---------------------------------------------------------------------------------------- */
   var MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  var SECTIONS = { mathematics: "Matemáticas", computation: "Computación", "other-areas": "Otras áreas", "claude-projects": "Proyectos con Claude" };
+  var SECTIONS = {
+    mathematics: "Matemáticas",
+    computation: "Computación",
+    projects: "Proyectos",
+    "claude-projects": "Proyectos con Claude",
+    "other-areas": "Filosofía",
+  };
 
   function longDate(value) {
     if (!value) return "";

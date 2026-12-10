@@ -1,10 +1,11 @@
 ---
 layout: default
 permalink: /other-areas/
-title: Other
-title_es: Otros
+title: Philosophy
+title_es: Filosofía
 nav: true
-nav_order: 4
+nav_order: 5
+nav_categories: [other-areas] # a post in these categories marks this menu link
 img: /assets/img/Other.jpeg
 ---
 
@@ -15,10 +16,6 @@ img: /assets/img/Other.jpeg
       <img src="{{ page.img | relative_url }}" alt="{{ page.title }}" loading="eager" />
     </div>
 {% endif %}
-
-  <div class="header-bar">
-    <h2>{% include t.liquid es="Filosofía, literatura, física y más." en="Philosophy, literature, physics and more." %}</h2>
-  </div>
 
   <blockquote class="l-es" lang="es">
     "El pensamiento no es más que un relámpago en medio de una larga noche.
@@ -49,7 +46,7 @@ img: /assets/img/Other.jpeg
         </div>
         {% if post.image %}
           <div class="post-feed-thumb">
-            <img src="{{ post.image | relative_url }}" alt="{{ post.title }}" loading="lazy" />
+            <img src="{{ post.image | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" />
           </div>
         {% endif %}
       </a>

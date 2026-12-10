@@ -1,7 +1,53 @@
 <header>
-  <nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{{ '/' | relative_url }}">{% include t.liquid k="nav_home" %}</a>
+  <!-- Minimal menu: small text links on the left, language and theme switches on the right -->
+  <nav class="site-nav" aria-label="Menú / Menu">
+    <div class="container site-nav-inner">
+      <ul class="site-nav-links">
+        {% assign sorted_pages = site.pages | sort: 'nav_order' %}
+        {% for p in sorted_pages %}
+          {% if p.nav and p.autogen == null %}
+            {%- if p.permalink contains '://' -%}
+              {%- assign url = p.permalink -%}
+            {%- elsif p.permalink contains '/blog/' -%}
+              {%- assign url = '/blog/' | relative_url -%}
+            {%- else -%}
+              {%- assign url = p.url | relative_url -%}
+            {%- endif -%}
+
+            {% comment %}
+              The link of the page being read is shown as active. A post also marks its section,
+              through the categories listed in that section page's nav_categories.
+            {% endcomment %}
+            {%- assign is_active = false -%}
+            {%- if p.permalink == '/' -%}
+              {%- if page.url == '/' or page.url == '/index.html' -%}
+                {%- assign is_active = true -%}
+              {%- endif -%}
+            {%- else -%}
+              {%- assign parent_link = p.permalink | remove: 'index.html' -%}
+              {%- if page.url contains parent_link -%}
+                {%- assign is_active = true -%}
+              {%- endif -%}
+              {%- for c in p.nav_categories -%}
+                {%- if page.categories contains c -%}
+                  {%- assign is_active = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif %}
+            <li>
+              <a
+                class="site-nav-link{% if is_active %} active{% endif %}"
+                href="{{ url }}"
+                {% if is_active %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {%- include t.liquid es=p.title_es en=p.title -%}
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
 
       <div class="site-prefs">
         <!-- Spanish / English switch -->
@@ -51,80 +97,6 @@
             </svg>
           </button>
         {% endif %}
-      </div>
-
-      <button
-        class="navbar-toggler collapsed"
-        type="button"
-        data-toggle="collapse"
-        data-target="#navbarNav"
-        aria-controls="navbarNav"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar top-bar"></span>
-        <span class="icon-bar middle-bar"></span>
-        <span class="icon-bar bottom-bar"></span>
-      </button>
-
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ml-auto">
-          {% assign sorted_pages = site.pages | sort: 'nav_order' %}
-          {% for p in sorted_pages %}
-            {% if p.nav and p.autogen == null and p.permalink != '/' %}
-              {% if p.dropdown %}
-                {% assign has_active_child = false %}
-                {% for child in p.children %}
-                  {% if page.title == child.title %}
-                    {% assign has_active_child = true %}
-                  {% endif %}
-                {% endfor %}
-                <li class="nav-item dropdown {% if page.title == p.title or has_active_child %}active{% endif %}">
-                  <a
-                    class="nav-link dropdown-toggle"
-                    href="#"
-                    id="navbarDropdown-{{ forloop.index }}"
-                    role="button"
-                    data-toggle="dropdown"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                  >
-                    {%- include t.liquid es=p.title_es en=p.title -%}
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown-{{ forloop.index }}">
-                    {% for child in p.children %}
-                      {% if child.title == 'divider' %}
-                        <div class="dropdown-divider"></div>
-                      {% else %}
-                        <a
-                          class="dropdown-item {% if page.title == child.title %}active{% endif %}"
-                          href="{% if child.permalink contains '://' %}{{ child.permalink }}{% else %}{{ child.permalink | relative_url }}{% endif %}"
-                        >
-                          {%- include t.liquid es=child.title_es en=child.title -%}
-                        </a>
-                      {% endif %}
-                    {% endfor %}
-                  </div>
-                </li>
-              {% else %}
-                {% assign parent_link = p.permalink | remove: 'index.html' %}
-                <li class="nav-item {% if page.url contains parent_link %}active{% endif %}">
-                  {%- if p.permalink contains '://' -%}
-                    {%- assign url = p.permalink -%}
-                  {%- elsif p.permalink contains '/blog/' -%}
-                    {%- assign url = '/blog/' -%}
-                  {%- else -%}
-                    {%- assign url = p.url -%}
-                  {%- endif %}
-                  <a class="nav-link" href="{{ url | relative_url }}">
-                    {%- include t.liquid es=p.title_es en=p.title -%}
-                  </a>
-                </li>
-              {% endif %}
-            {% endif %}
-          {% endfor %}
-        </ul>
       </div>
     </div>
   </nav>

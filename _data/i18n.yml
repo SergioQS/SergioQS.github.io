@@ -19,8 +19,9 @@ no_posts: { es: "Aún no hay publicaciones...", en: "No posts so far..." }
 categories:
   mathematics: { es: "Matemáticas", en: "Mathematics" }
   computation: { es: "Computación", en: "Computation" }
-  other-areas: { es: "Otras áreas", en: "Other" }
-  other: { es: "Otros", en: "Other" }
+  other-areas: { es: "Filosofía", en: "Philosophy" }
+  other: { es: "Filosofía", en: "Philosophy" }
+  projects: { es: "Proyectos", en: "Projects" }
   claude-projects: { es: "Proyectos con Claude", en: "Mini Projects Using Claude" }
   wolfram: { es: "Wolfram", en: "Wolfram" }
 
