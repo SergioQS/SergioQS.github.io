@@ -9,9 +9,9 @@ ninja.data = [{
     handler: () => {
       window.location.href = "/";
     },
-  },{id: "nav-publications",
-          title: "Publications",
-          description: "",
+  },{id: "nav-research",
+          title: "Research",
+          description: "Long-form research of my own: articles published in peer-reviewed journals, posters and computational essays in the Wolfram Community.",
           section: "Navigation",
           handler: () => {
             window.location.href = "/research/";
