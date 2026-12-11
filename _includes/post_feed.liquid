@@ -1,0 +1,37 @@
+{% comment %}
+  A list of posts: date and reading time, title, description and thumbnail.
+  Parameters: posts (the posts to list); show_kind=true adds each post's category label.
+{% endcomment %}
+<div class="post-feed">
+  {% for post in include.posts %}
+    {% comment %} notebook_words: text and code of embedded notebooks (_plugins/notebooks.rb) {% endcomment %}
+    {% assign words = post.content | number_of_words | plus: post.notebook_words %}
+    {% assign read_time = words | divided_by: 180 | plus: 1 %}
+    <a href="{{ post.url | relative_url }}" class="post-feed-item {% if post.image %}has-thumb{% endif %}">
+      <div class="post-feed-body">
+        <div class="post-feed-meta">
+          {% if include.show_kind %}
+            {% assign kind = post.categories | first %}
+            {% assign kind_t = site.data.i18n.categories[kind] %}
+            <span class="post-feed-category">{% include t.liquid t=kind_t %}</span>
+          {% endif %}
+          <span class="post-feed-date">
+            {%- include i18n_date.liquid date=post.date %} &middot; {{ read_time }}
+            {% include t.liquid k="min_read" -%}
+          </span>
+        </div>
+        <h4 class="post-feed-title">{{ post.title }}</h4>
+        {% if post.description %}
+          <p class="post-feed-desc">{{ post.description | truncate: 120 }}</p>
+        {% endif %}
+      </div>
+      {% if post.image %}
+        <div class="post-feed-thumb">
+          <img src="{{ post.image | relative_url }}" alt="{{ post.title | escape }}" loading="lazy">
+        </div>
+      {% endif %}
+    </a>
+  {% else %}
+    <p class="post-feed-empty">{% include t.liquid k="no_posts" %}</p>
+  {% endfor %}
+</div>

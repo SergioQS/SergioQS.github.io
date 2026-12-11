@@ -3,7 +3,7 @@ layout: about
 title: Home
 title_es: Inicio
 permalink: /
-nav: true
+nav: false # the name in the header leads home
 nav_order: 1
 classes: about-wide
 img: /assets/img/KochStar.jpg

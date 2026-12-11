@@ -29,7 +29,7 @@
   position: relative;
   z-index: 1;
   text-align: center;
-  padding: 0 1.5rem;
+  padding: 0 15px;
   width: 100%;
   max-width: $max-content-width;
   margin: 0 auto;
@@ -353,10 +353,6 @@ a.news-title {
     padding-top: 1.5rem;
   }
 
-  .hero-content {
-    padding: 0 1rem;
-  }
-
   .hero-title {
     font-size: 1.25rem;
   }
@@ -481,4 +477,27 @@ a.news-title {
       max-height: 600px;
     }
   }
+}
+
+// Sections inside a page (Blog, Projects, Miscellaneous)
+.page-section + .page-section {
+  margin-top: 2.75rem;
+}
+
+// Headings written in both languages (<span class="l-es"> / <span class="l-en">) keep the
+// heading's serif and color instead of the body text's
+.page-section {
+  h2,
+  h3 {
+    .l-es,
+    .l-en {
+      color: inherit;
+      font-family: inherit;
+    }
+  }
+}
+
+.page-section-intro {
+  color: var(--global-text-color-light);
+  margin-bottom: 1rem;
 }

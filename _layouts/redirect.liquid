@@ -1,0 +1,26 @@
+{% comment %}
+  An old address that now leads to another page (front matter: redirect_to, and optionally
+  redirect_by_hash, for links that pointed to a part of the old page, such as /publications/#cv).
+{% endcomment %}
+{%- assign target = page.redirect_to | relative_url -%}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ site.title }}</title>
+    <link rel="canonical" href="{{ page.redirect_to | absolute_url }}" />
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var byHash = {{ page.redirect_by_hash | jsonify }} || {};
+        location.replace(byHash[location.hash] || {{ target | jsonify }});
+      })();
+    </script>
+    <meta http-equiv="refresh" content="0; url={{ target }}" />
+  </head>
+  <body>
+    <p>
+      <a href="{{ target }}">{{ target | absolute_url }}</a>
+    </p>
+  </body>
+</html>

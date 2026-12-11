@@ -60,7 +60,7 @@ collections:
       - label: Proyectos
         field: categories
         pattern: projects
-      - label: Proyectos con Claude
+      - label: Experimentos asistidos por IA
         field: categories
         pattern: claude-projects
       - label: Filosofía
@@ -90,7 +90,7 @@ collections:
           - { label: Matemáticas, value: mathematics }
           - { label: Computación, value: computation }
           - { label: Proyectos, value: projects }
-          - { label: Proyectos con Claude, value: claude-projects }
+          - { label: Experimentos asistidos por IA, value: claude-projects }
           - { label: Filosofía, value: other-areas }
       - name: tags
         label: Etiquetas

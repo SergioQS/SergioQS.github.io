@@ -8,7 +8,8 @@ layout: default
   >
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <h1 class="hero-title">{{ site.title }}</h1>
+      <!-- The name is shown in the header; this heading is for screen readers -->
+      <h1 class="sr-only">{{ site.title }}</h1>
       {% if page.subtitle %}
         <p class="hero-subtitle">
           <span class="l-es" lang="es">{{ page.subtitle_es | default: page.subtitle }}</span><span class="l-en" lang="en">{{ page.subtitle }}</span>
@@ -96,7 +97,7 @@ layout: default
     <!-- Selected Publications -->
     {% if page.selected_papers %}
       <h2>
-        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">{% include t.liquid k="selected_publications" %}</a>
+        <a href="{{ '/research/' | relative_url }}" style="color: inherit">{% include t.liquid k="selected_publications" %}</a>
       </h2>
       {% include selected_papers.liquid %}
     {% endif %}

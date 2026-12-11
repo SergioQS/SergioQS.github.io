@@ -307,21 +307,39 @@ ul.task-list input[type="checkbox"] {
   }
 }
 
-// Site menu (_includes/header.liquid): small text links on the left, the language and theme
-// switches on the right and a thin line below. The page being read is shown in the text color,
-// the other links in grey.
+// Site header (_includes/header.liquid): the name at the top left (it leads home), the language
+// and theme switches at its right, the menu links below in small text and a thin line under all.
+// The page being read is shown in the text color, the other links in grey.
 
 .site-nav {
   border-bottom: 1px solid var(--global-divider-color);
   background-color: var(--global-bg-color);
+
+  > .container {
+    padding-top: 1.1rem;
+    padding-bottom: 0.8rem;
+  }
 }
 
-.site-nav-inner {
+.site-nav-top {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding-top: 0.85rem;
-  padding-bottom: 0.85rem;
+}
+
+a.site-name {
+  color: var(--global-text-color);
+  font-family: $font-family-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+    text-decoration: none;
+  }
 }
 
 .site-nav-links {
@@ -329,7 +347,7 @@ ul.task-list input[type="checkbox"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 1.3rem;
-  margin: 0;
+  margin: 0.45rem 0 0;
   padding: 0;
   list-style: none;
 
@@ -362,7 +380,7 @@ a.site-nav-link {
   }
 }
 
-// Phones: a little tighter, so the six links fit in two lines next to the switches
+// Phones: a little tighter
 @media (max-width: 576px) {
   .site-nav-links {
     gap: 0.3rem 0.95rem;
@@ -372,8 +390,8 @@ a.site-nav-link {
     font-size: 0.8rem;
   }
 
-  .site-nav-inner {
-    gap: 0.6rem;
+  a.site-name {
+    font-size: 1.1rem;
   }
 }
 

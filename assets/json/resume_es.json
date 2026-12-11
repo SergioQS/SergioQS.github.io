@@ -1,9 +1,8 @@
 {
   "basics": {
     "name": "Sergio Quiroga Sandoval",
-    "label": "Estudiante de pregrado en Matemáticas y Ciencias de la Computación",
+    "label": "Matemático y científico de la computación",
     "image": "",
-    "email": "sergioquirogasandoval@gmail.com",
     "phone": "",
     "url": "https://sergioqs.github.io/",
     "summary": "Aporto habilidades analíticas y creativas para la resolución de problemas, con un enfoque dedicado a la investigación científica en matemáticas y computación. Me apasiona crear nuevo conocimiento y nuevas tecnologías; mis aspiraciones profesionales están en las matemáticas puras y aplicadas, en particular en topología, álgebra abstracta, computación cuántica y aprendizaje automático. Tengo una sólida trayectoria aprendiendo nuevas tecnologías, liderando equipos y resolviendo problemas complejos.",
@@ -187,6 +186,13 @@
     }
   ],
   "publications": [
+    {
+      "name": "Supply the Global, Supervise the Local: Combining Representation Conditioning and Alignment in Diffusion Transformers",
+      "publisher": "arXiv (en revisión en una revista)",
+      "releaseDate": "2026-11-22",
+      "url": "https://arxiv.org/abs/2611.29138",
+      "summary": "Artículo sobre transformers de difusión: muestra que condicionar con la parte global de una representación preentrenada y alinear con ella (REPA) cooperan en lugar de entrar en conflicto, y propone GC-REPA, que acelera mucho el entrenamiento."
+    },
     {
       "name": "Quantum generative classification with mixed states",
       "publisher": "IOP science, Quantum Science and Technology / arXiv",

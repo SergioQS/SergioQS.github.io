@@ -465,4 +465,4 @@ El reporte técnico describe el compilador, cómo reprodujimos cada experimento 
   </a>
 </div>
 
-<p class="ai-note">Proyecto hecho con apoyo de Claude (Anthropic).</p>
+<p class="ai-note">Se usó Claude Opus 5.5, en esfuerzo medio, para escribir el código Python del visualizador (<code>neural_compiler/visualize.py</code>). Lo importante en el proyecto fue ver y entender las fases del compilador, entender los aportes del artículo, así como verificar los resultados obtenidos en el artículo con su respectiva reproducción. Para el video se usó Manim, una librería de Python que permite generar escenas con código. Manim es muy buena para visualizar conceptos matemáticos. Claude también ayudó a crear y corregir las escenas del video en Python.</p>

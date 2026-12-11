@@ -1,7 +1,59 @@
 <header>
-  <!-- Minimal menu: small text links on the left, language and theme switches on the right -->
+  <!-- Name at the top left (it leads home), the language and theme switches at the right, and the menu below -->
   <nav class="site-nav" aria-label="Menú / Menu">
-    <div class="container site-nav-inner">
+    <div class="container">
+      <div class="site-nav-top">
+        <a class="site-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+        <div class="site-prefs">
+          <!-- Spanish / English switch -->
+          <div class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" class="lang-switch-btn" data-set-lang="es" lang="es" title="Español" aria-pressed="true">ES</button>
+            <span class="lang-switch-sep" aria-hidden="true">|</span>
+            <button type="button" class="lang-switch-btn" data-set-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
+          </div>
+
+          {% if site.enable_darkmode %}
+            <!-- Light / dark switch: shows the sun in dark mode and the moon in light mode -->
+            <button
+              type="button"
+              id="light-toggle"
+              class="theme-toggle"
+              title="Cambiar a modo claro"
+              aria-label="Cambiar a modo claro"
+              aria-pressed="false"
+            >
+              <!-- Inline SVG icons (Tabler, MIT) so the button never depends on an icon font loading -->
+              <svg
+                class="theme-toggle-icon-sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+              </svg>
+              <svg
+                class="theme-toggle-icon-moon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+              </svg>
+            </button>
+          {% endif %}
+        </div>
+      </div>
       <ul class="site-nav-links">
         {% assign sorted_pages = site.pages | sort: 'nav_order' %}
         {% for p in sorted_pages %}
@@ -25,7 +77,8 @@
               {%- endif -%}
             {%- else -%}
               {%- assign parent_link = p.permalink | remove: 'index.html' -%}
-              {%- if page.url contains parent_link -%}
+              {%- comment -%} Posts live under /blog/ too: they mark their section by category only {%- endcomment -%}
+              {%- if page.collection != 'posts' and page.url contains parent_link -%}
                 {%- assign is_active = true -%}
               {%- endif -%}
               {%- for c in p.nav_categories -%}
@@ -42,62 +95,14 @@
                   aria-current="page"
                 {% endif %}
               >
-                {%- include t.liquid es=p.title_es en=p.title -%}
+                {%- assign label_en = p.nav_title | default: p.title -%}
+                {%- assign label_es = p.nav_title_es | default: p.title_es | default: label_en -%}
+                {%- include t.liquid es=label_es en=label_en -%}
               </a>
             </li>
           {% endif %}
         {% endfor %}
       </ul>
-
-      <div class="site-prefs">
-        <!-- Spanish / English switch -->
-        <div class="lang-switch" role="group" aria-label="Idioma / Language">
-          <button type="button" class="lang-switch-btn" data-set-lang="es" lang="es" title="Español" aria-pressed="true">ES</button>
-          <span class="lang-switch-sep" aria-hidden="true">|</span>
-          <button type="button" class="lang-switch-btn" data-set-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
-        </div>
-
-        {% if site.enable_darkmode %}
-          <!-- Light / dark switch: shows the sun in dark mode and the moon in light mode -->
-          <button
-            type="button"
-            id="light-toggle"
-            class="theme-toggle"
-            title="Cambiar a modo claro"
-            aria-label="Cambiar a modo claro"
-            aria-pressed="false"
-          >
-            <!-- Inline SVG icons (Tabler, MIT) so the button never depends on an icon font loading -->
-            <svg
-              class="theme-toggle-icon-sun"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
-            </svg>
-            <svg
-              class="theme-toggle-icon-moon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
-            </svg>
-          </button>
-        {% endif %}
-      </div>
     </div>
   </nav>
 
