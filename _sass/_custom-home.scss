@@ -4,6 +4,26 @@
   max-width: $max-content-width;
 }
 
+// The fractal behind every page (_layouts/default.liquid): fixed to the window, under a veil
+// (--backdrop-veil, per theme) so text stays easy to read
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--backdrop-img-dark);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop-veil);
+  }
+}
+
 // Homepage hero: fixed background covering the full viewport width
 .hero-fullscreen {
   position: relative;

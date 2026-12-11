@@ -22,7 +22,7 @@ categories:
   other-areas: { es: "Filosofía", en: "Philosophy" }
   other: { es: "Filosofía", en: "Philosophy" }
   projects: { es: "Proyectos", en: "Projects" }
-  claude-projects: { es: "Experimentos asistidos por IA", en: "AI-assisted experiments" }
+  claude-projects: { es: "Experimentos usando Claude", en: "Experiments using Claude" }
   wolfram: { es: "Wolfram", en: "Wolfram" }
 
 # Post feeds and posts

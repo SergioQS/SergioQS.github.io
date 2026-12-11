@@ -17,6 +17,16 @@
 
   <!-- Body -->
   <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+    <!-- The fractal behind every page: the home page's img / img_light (_pages/about.md), under a veil -->
+    {% assign home_page = site.pages | where: 'permalink', '/' | first %}
+    {% if home_page.img %}
+      <div
+        class="site-backdrop"
+        aria-hidden="true"
+        style="--backdrop-img-dark: url('{{ home_page.img | relative_url }}');{% if home_page.img_light %} --backdrop-img-light: url('{{ home_page.img_light | relative_url }}');{% endif %}"
+      ></div>
+    {% endif %}
+
     <!-- Header -->
     {% include header.liquid %}
 

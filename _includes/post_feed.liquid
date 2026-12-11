@@ -1,9 +1,25 @@
 {% comment %}
   A list of posts: date and reading time, title, description and thumbnail.
-  Parameters: posts (the posts to list); show_kind=true adds each post's category label.
+  Parameters: posts (the posts to list; it may also hold Wolfram Community entries from
+  _data/wolfram.yml, which link to their own site); show_kind=true adds each post's category label.
 {% endcomment %}
 <div class="post-feed">
   {% for post in include.posts %}
+    {% if post.source == 'wolfram' %}
+      <a href="{{ post.url }}" class="post-feed-item" target="_blank" rel="noopener">
+        <div class="post-feed-body">
+          <div class="post-feed-meta">
+            <span class="post-feed-category" data-category="wolfram" style="color: #d9381e;">Wolfram</span>
+            <span class="post-feed-date">{% include i18n_date.liquid date=post.date %}</span>
+          </div>
+          <h4 class="post-feed-title">{{ post.title }}</h4>
+          {% if post.summary %}
+            <p class="post-feed-desc">{{ post.summary | truncate: 120 }}</p>
+          {% endif %}
+        </div>
+      </a>
+      {% continue %}
+    {% endif %}
     {% comment %} notebook_words: text and code of embedded notebooks (_plugins/notebooks.rb) {% endcomment %}
     {% assign words = post.content | number_of_words | plus: post.notebook_words %}
     {% assign read_time = words | divided_by: 180 | plus: 1 %}

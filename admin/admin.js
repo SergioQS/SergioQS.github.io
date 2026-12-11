@@ -522,7 +522,7 @@
     mathematics: "Matemáticas",
     computation: "Computación",
     projects: "Proyectos",
-    "claude-projects": "Experimentos asistidos por IA",
+    "claude-projects": "Experimentos usando Claude",
     "other-areas": "Filosofía",
   };
 

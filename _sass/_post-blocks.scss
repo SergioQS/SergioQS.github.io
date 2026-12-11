@@ -135,3 +135,27 @@
     }
   }
 }
+
+// How to cite a post (_includes/citation.liquid), folded under one line at the end of the post
+details.post-citation {
+  margin: 1.5rem 0 1rem;
+
+  > summary {
+    cursor: pointer;
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+
+    // the text is <span class="l-es"> / <span class="l-en">, which otherwise take the text color
+    span {
+      color: inherit;
+    }
+
+    &:hover {
+      color: var(--global-text-color);
+    }
+  }
+
+  &[open] > summary {
+    margin-bottom: 1rem;
+  }
+}

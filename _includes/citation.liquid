@@ -1,17 +1,20 @@
-<br>
+{% comment %}
+  How to cite the post, folded under one line ("Si te resultó útil, puedes citarlo así:")
+  so it does not get in the way when reading or scrolling.
+{% endcomment %}
 <hr>
-<br>
 
-<p>{% include t.liquid k="cite_intro" %}</p>
+<details class="post-citation">
+  <summary>{% include t.liquid k="cite_intro" %}</summary>
 
-{% capture citation_quote -%}
+  {% capture citation_quote -%}
 > {{ site.last_name }}, {{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} ({{ page.date | date: "%b %Y" }}).{{ site.url }}.
-{%- endcapture %}
-{{ citation_quote | markdownify }}
+  {%- endcapture %}
+  {{ citation_quote | markdownify }}
 
-<p>{% include t.liquid k="cite_bibtex" %}</p>
+  <p>{% include t.liquid k="cite_bibtex" %}</p>
 
-{% capture citation_code -%}
+  {% capture citation_code -%}
 ```bibtex
 @article{ {{- site.last_name | downcase }}{{ page.date | date: "%Y" }}{{ page.title | slugify }},
   title   = { {{- page.title -}} },
@@ -21,5 +24,6 @@
   url     = { {{- site.url }}{{ page.url -}} }
 }
 ```
-{%- endcapture %}
-{{ citation_code | markdownify }}
+  {%- endcapture %}
+  {{ citation_code | markdownify }}
+</details>

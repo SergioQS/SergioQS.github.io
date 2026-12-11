@@ -9,9 +9,9 @@ classes: about-wide
 img: /assets/img/KochStar.jpg
 img_light: /assets/img/WhiteKochStar.jpg # cover used in light mode
 subtitle: >
-  I like to write and to try to explain ideas I find interesting. This is a lab of projects and essays on mathematics, computer science, philosophy, and the nature of thought.
+  I am a Colombian mathematician and computer scientist. This is a lab of projects and essays on mathematics, computer science and philosophy. I like to pose questions, research, and explain the ideas I find interesting in order to understand them in depth. It is also a space to document my personal, academic and professional projects.
 subtitle_es: >
-  Me gusta escribir e intentar explicar ideas que me parecen interesantes. Este es un laboratorio de proyectos y ensayos sobre matemáticas, ciencias de la computación, filosofía, y la naturaleza del pensamiento.
+  Soy un matemático y científico de la computación colombiano. Este es un laboratorio de proyectos y ensayos sobre matemáticas, ciencias de la computación y filosofía. Me gusta proponer preguntas, investigar y explicar las ideas que me parecen interesantes para entenderlas a profundidad. También es un espacio para documentar mis proyectos personales, académicos y profesionales.
 latest_posts:
   enabled: true
   per_page: 6 # the home page shows all posts, this many at a time, with arrows to the older ones
