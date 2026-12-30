@@ -5,7 +5,7 @@
  *   3. markdown -> HTML exactly as the site shows it (code cells, outputs, figures, PDFs)
  *   4. notebook (.ipynb) -> HTML, as _plugins/notebooks.rb shows it on the site
  *   5. the preview: the post as it will look on the site
- *   6. the "cells" editor for the post body: text, code, output, figure and PDF cells
+ *   6. the "cells" editor for the post body: text, code, Python plot, output, figure and PDF cells
  *   7. before saving: the text is formatted with Prettier (the repository's check); notebook
  *      posts get the table of contents
  *   8. Spanish labels for the parts of Decap that have none, and shorter toolbar labels
@@ -722,6 +722,7 @@
    *      text   -> markdown (LaTeX allowed)          code   -> ```julia ... ```
    *      output -> ```output ... ```                 figure -> {% include figure.liquid path="..." caption="..." %}
    *      pdf    -> {% include pdf.liquid path="..." %}
+   *      plot   -> the figure Python drew, then its code in <details class="figure-code">
    * ---------------------------------------------------------------------------------------- */
   var LANGUAGES = [
     ["python", "Python"],
@@ -739,7 +740,7 @@
     ["rust", "Rust"],
     ["text", "Texto plano"],
   ];
-  var KINDS = { text: "Texto", code: "Código", output: "Salida", figure: "Figura", pdf: "PDF" };
+  var KINDS = { text: "Texto", code: "Código", plot: "Gráfica Python", output: "Salida", figure: "Figura", pdf: "PDF" };
   var FIGURE_SIZES = [
     ["", "Ancho completo"],
     ["75%", "75 %"],
@@ -759,6 +760,61 @@
     return found || bodyField;
   }
 
+  /* Python plots: the code runs in the browser (admin/python-worker.js) and the PNG is saved with
+   * the post, so the site never runs Python. The file name carries a fingerprint of the code: that
+   * is how the panel knows, also in later sessions, that the code changed after the last run. */
+  var PLOT_NAME = /(?:^|\/)grafica-([0-9a-z]+)-[0-9a-z]+\.png$/;
+  var PLOT_SUMMARY = '<summary><span class="l-es" lang="es">Ver código</span><span class="l-en" lang="en">Show code</span></summary>';
+
+  function codeFingerprint(code) {
+    var text = String(code || "").replace(/\s+$/, "");
+    var hash = 5381;
+    for (var i = 0; i < text.length; i++) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
+    return hash.toString(36);
+  }
+
+  function plotIsCurrent(cell) {
+    var match = String(cell.path || "").match(PLOT_NAME);
+    return !!match && match[1] === codeFingerprint(cell.code);
+  }
+
+  var Python = {
+    worker: null,
+    waiting: {},
+    count: 0,
+    run: function (code, onStatus) {
+      if (!Python.worker) {
+        Python.worker = new Worker("/admin/python-worker.js", { type: "module" });
+        Python.worker.onmessage = function (event) {
+          var job = Python.waiting[event.data.id];
+          if (!job) return;
+          if (event.data.status) return job.onStatus(event.data.status);
+          delete Python.waiting[event.data.id];
+          job.resolve(event.data);
+        };
+        Python.worker.onerror = function () {
+          Python.stop("No se pudo iniciar Python. Revisa la conexión y vuelve a intentar.");
+        };
+      }
+      Python.count += 1;
+      var id = Python.count;
+      return new Promise(function (resolve) {
+        Python.waiting[id] = { resolve: resolve, onStatus: onStatus };
+        Python.worker.postMessage({ id: id, code: code, url: window.PYODIDE_URL });
+      });
+    },
+    // ends whatever is running (an endless loop, for example); the next run starts Python again
+    stop: function (message) {
+      if (Python.worker) Python.worker.terminate();
+      Python.worker = null;
+      var jobs = Python.waiting;
+      Python.waiting = {};
+      Object.keys(jobs).forEach(function (id) {
+        jobs[id].resolve({ ok: false, error: message || "Ejecución detenida.", output: "" });
+      });
+    },
+  };
+
   var cellCounter = 0;
   function newCell(type, fields) {
     cellCounter += 1;
@@ -769,7 +825,8 @@
       cell.code = "";
     }
     if (type === "output") cell.text = "";
-    if (type === "figure") {
+    if (type === "plot") cell.code = "";
+    if (type === "figure" || type === "plot") {
       cell.path = "";
       cell.caption = "";
       cell.size = "";
@@ -799,6 +856,25 @@
     var rawOpen = /^\{%-?\s*raw\s*-?%\}\s*$/;
     var rawClose = /^\{%-?\s*endraw\s*-?%\}\s*$/;
     for (var i = 0; i < lines.length; i++) {
+      // a Python plot: its code, folded, right after the figure it drew
+      if (/^<details class="figure-code">\s*$/.test(lines[i])) {
+        var stop = i + 1;
+        while (stop < lines.length && !/^<\/details>\s*$/.test(lines[stop])) stop += 1;
+        var inside = lines
+          .slice(i + 1, stop)
+          .join("\n")
+          .match(/^<summary>.*<\/summary>\s*\n(?:\{%-?\s*raw\s*-?%\}\n)?(`{3,})python\n([\s\S]*?)\n?\1\s*(?:\{%-?\s*endraw\s*-?%\}\s*)?$/);
+        if (stop < lines.length && inside) {
+          flush();
+          var last = cells[cells.length - 1];
+          if (last && last.type === "figure" && PLOT_NAME.test(last.path)) {
+            last.type = "plot";
+            last.code = inside[2];
+          } else cells.push(newCell("plot", { code: inside[2] }));
+          i = stop;
+          continue;
+        }
+      }
       var start = i;
       var raw = false;
       if (rawOpen.test(lines[i]) && i + 1 < lines.length && /^(`{3,}|~{3,})/.test(lines[i + 1])) {
@@ -869,22 +945,29 @@
     return /\{\{|\{%/.test(code) ? "{% raw %}\n" + block + "\n{% endraw %}" : block;
   }
 
+  function figureTag(cell) {
+    if (!cell.path) return "";
+    var args = ["path=" + quote(cell.path)];
+    if (cell.caption) args.push("caption=" + quote(cell.caption));
+    if (cell.size) args.push("max-width=" + quote(cell.size));
+    var rest = Object.assign({ class: "img-fluid rounded z-depth-1", zoomable: "true" }, cell.args || {});
+    Object.keys(rest).forEach(function (key) {
+      args.push(key + "=" + (rest[key] === "true" || rest[key] === "false" ? rest[key] : quote(rest[key])));
+    });
+    return "{% include figure.liquid " + args.join(" ") + " %}";
+  }
+
   function serializeCells(cells) {
     var parts = cells
       .map(function (cell) {
         if (cell.type === "text") return String(cell.text || "").replace(/\s+$/, "");
         if (cell.type === "code") return cell.code.trim() || cell.lang ? fenced(cell.lang || "", cell.code || "") : "";
         if (cell.type === "output") return cell.text.trim() ? fenced("output", cell.text) : "";
-        if (cell.type === "figure") {
-          if (!cell.path) return "";
-          var args = ["path=" + quote(cell.path)];
-          if (cell.caption) args.push("caption=" + quote(cell.caption));
-          if (cell.size) args.push("max-width=" + quote(cell.size));
-          var rest = Object.assign({ class: "img-fluid rounded z-depth-1", zoomable: "true" }, cell.args || {});
-          Object.keys(rest).forEach(function (key) {
-            args.push(key + "=" + (rest[key] === "true" || rest[key] === "false" ? rest[key] : quote(rest[key])));
-          });
-          return "{% include figure.liquid " + args.join(" ") + " %}";
+        if (cell.type === "figure") return figureTag(cell);
+        if (cell.type === "plot") {
+          if (!cell.code.trim()) return figureTag(cell);
+          var folded = '<details class="figure-code">\n' + PLOT_SUMMARY + "\n\n" + fenced("python", cell.code) + "\n\n</details>";
+          return [figureTag(cell), folded].filter(Boolean).join("\n\n");
         }
         if (cell.type === "pdf") {
           if (!cell.path) return "";
@@ -965,7 +1048,7 @@
       this.controlID = "cells-" + Math.random().toString(36).slice(2);
       this.lastValue = this.props.value || "";
       this.textareas = {};
-      return { cells: parseCells(this.props.value), mode: "cells", insertAfter: null, pending: {} };
+      return { cells: parseCells(this.props.value), mode: "cells", insertAfter: null, pending: {}, runs: {} };
     },
 
     componentDidMount: function () {
@@ -1102,6 +1185,54 @@
       });
     },
 
+    // Run a plot cell and keep its figure. runs[id] = { busy, status, error, output, note, png }
+    setRun: function (id, run) {
+      if (this.gone) return;
+      this.setState(function (state) {
+        var runs = Object.assign({}, state.runs);
+        runs[id] = run;
+        return { runs: runs };
+      });
+    },
+
+    componentWillUnmount: function () {
+      this.gone = true;
+      Python.stop();
+    },
+
+    runPlot: function (cell) {
+      var self = this;
+      var code = cell.code || "";
+      var previous = (this.state.runs[cell.id] || {}).png;
+      if (!code.trim()) return;
+      this.setRun(cell.id, { busy: true, status: "Esperando…", png: previous });
+      Python.run(code, function (status) {
+        self.setRun(cell.id, { busy: true, status: status, png: previous });
+      }).then(function (result) {
+        if (self.gone) return;
+        if (!result.ok) return self.setRun(cell.id, { error: result.error, output: result.output, png: previous });
+        if (!result.png)
+          return self.setRun(cell.id, {
+            error: "El código corrió, pero no dibujó ninguna figura de Matplotlib.",
+            output: result.output,
+            png: previous,
+          });
+        var name = "grafica-" + codeFingerprint(code) + "-" + Date.now().toString(36) + ".png";
+        var file = new File([result.png], name, { type: "image/png" });
+        self.setRun(cell.id, { busy: true, status: "Añadiendo la imagen…", png: previous });
+        // the image joins the entry, like an uploaded one: it is saved together with the text
+        return Promise.resolve(self.props.onPersistMedia(file, { field: self.props.field })).then(function () {
+          if (self.gone) return;
+          self.setRun(cell.id, {
+            output: result.output,
+            png: URL.createObjectURL(file),
+            note: result.figures > 1 ? "El código dibujó " + result.figures + " figuras; se usa la última. Pon cada una en su celda." : "",
+          });
+          self.update(cell.id, { path: "assets/img/posts/" + name });
+        });
+      });
+    },
+
     tool: function (cell, tool) {
       var el = this.textareas[cell.id];
       var text = cell.text || "";
@@ -1136,6 +1267,11 @@
     keyDown: function (cell, field) {
       var self = this;
       return function (event) {
+        if (event.key === "Enter" && event.shiftKey && cell.type === "plot") {
+          event.preventDefault();
+          self.runPlot(cell);
+          return;
+        }
         if (event.key !== "Tab" || event.shiftKey) return;
         event.preventDefault();
         var el = event.target;
@@ -1215,6 +1351,38 @@
           )
         );
       }
+      var run = this.state.runs[cell.id] || {};
+      if (cell.type === "code" && (cell.lang === "python" || cell.lang === "py")) {
+        head.push(
+          h(
+            "button",
+            {
+              key: "to-plot",
+              type: "button",
+              className: "cells-add-btn",
+              title: "Ejecutar este código y mostrar la gráfica, con el código plegado debajo",
+              onClick: () => self.update(cell.id, { type: "plot", path: "", caption: "", size: "", args: {} }),
+            },
+            "Convertir en gráfica"
+          )
+        );
+      }
+      if (cell.type === "plot") {
+        head.push(
+          h(
+            "button",
+            {
+              key: "run",
+              type: "button",
+              className: "cells-add-btn cell-run",
+              title: run.busy ? "Detener" : "Ejecutar (Mayús + Enter)",
+              disabled: !run.busy && !(cell.code || "").trim(),
+              onClick: () => (run.busy ? Python.stop() : self.runPlot(cell)),
+            },
+            run.busy ? "■ Detener" : "▶ Ejecutar"
+          )
+        );
+      }
       if (cell.type === "text") {
         head.push(
           h(
@@ -1265,6 +1433,44 @@
         bodyParts.push(this.textarea(cell, "text", "cell-text", "Escribe en Markdown. Fórmulas: $x^2$ en línea, $$ … $$ centradas."));
       } else if (cell.type === "code") {
         bodyParts.push(this.textarea(cell, "code", "cell-code", "Código (no se ejecuta aquí)"));
+      } else if (cell.type === "plot") {
+        var drawn = run.png || (cell.path && this.assetUrl(cell.path));
+        var message = run.busy
+          ? run.status
+          : (cell.code || "").trim() && !plotIsCurrent(cell)
+            ? cell.path
+              ? "El código cambió: ejecútalo de nuevo para actualizar la gráfica."
+              : "Ejecuta el código para crear la gráfica."
+            : run.note;
+        bodyParts.push(
+          h("div", { key: "code" }, this.textarea(cell, "code", "cell-code", "import matplotlib.pyplot as plt\n\nplt.plot([1, 4, 9])")),
+          h(
+            "div",
+            { key: "result", className: "cell-plot-result" },
+            message ? h("p", { className: "cell-plot-note", "aria-live": "polite" }, message) : null,
+            run.error ? h("pre", { className: "cell-plot-error", role: "alert" }, run.error) : null,
+            run.output ? h("pre", { className: "cell-plot-output", title: "Solo se ve aquí, no en el post" }, run.output) : null,
+            cell.path ? h("img", { className: "cell-plot-image", src: drawn, alt: "Gráfica generada" }) : null,
+            cell.path
+              ? h(
+                  "div",
+                  { className: "cell-plot-fields" },
+                  h("input", {
+                    type: "text",
+                    className: "cell-input",
+                    placeholder: "Pie de figura (opcional, admite $LaTeX$)",
+                    value: cell.caption || "",
+                    onChange: (event) => self.update(cell.id, { caption: event.target.value }),
+                  }),
+                  h(
+                    "select",
+                    { className: "cell-lang", value: cell.size || "", onChange: (event) => self.update(cell.id, { size: event.target.value }) },
+                    FIGURE_SIZES.map((pair) => h("option", { key: pair[0], value: pair[0] }, pair[1]))
+                  )
+                )
+              : null
+          )
+        );
       } else if (cell.type === "output") {
         bodyParts.push(this.textarea(cell, "text", "cell-code cell-output", "Texto que imprimió el código (opcional)"));
       } else if (cell.type === "figure") {

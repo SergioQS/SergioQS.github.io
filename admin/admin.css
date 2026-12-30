@@ -915,7 +915,8 @@ html[data-theme] [class*="-Toast"] {
   overflow-x: auto !important;
 }
 
-.cell-type-code .cell-body {
+.cell-type-code .cell-body,
+.cell-type-plot .cell-body {
   background: var(--p-surface-2);
 }
 
@@ -1032,4 +1033,64 @@ html[data-theme] [class*="-Toast"] {
 .cells-add-btn:hover {
   border-color: var(--p-accent);
   color: var(--p-accent);
+}
+
+/* Python plot cells: code above, what it drew below */
+.cell-run:not(:disabled) {
+  border-color: var(--p-accent);
+  color: var(--p-accent);
+}
+
+.cell-run:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cell-plot-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--p-border);
+}
+
+.cell-plot-result:empty {
+  display: none;
+}
+
+.cell-plot-note {
+  margin: 0;
+  color: var(--p-text-light);
+  font-size: 0.78rem;
+}
+
+.cell-plot-error,
+.cell-plot-output {
+  max-height: 14rem;
+  margin: 0;
+  overflow: auto;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.76rem;
+  white-space: pre-wrap;
+}
+
+.cell-plot-error {
+  color: var(--p-danger);
+}
+
+.cell-plot-image {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+.cell-plot-fields {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cell-plot-fields .cell-input {
+  flex: 1;
 }

@@ -132,3 +132,19 @@ mjx-container[jax="SVG"][display="true"] {
   margin: 1em 0;
   text-align: center;
 }
+
+/* Code folded under a Python plot (the site's own rules are in _sass/_post-blocks.scss) */
+details.figure-code {
+  margin: -0.4rem 0 1.75rem;
+}
+
+details.figure-code > summary {
+  color: var(--global-text-color-light);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* the preview shows the Spanish version */
+.l-en {
+  display: none;
+}
