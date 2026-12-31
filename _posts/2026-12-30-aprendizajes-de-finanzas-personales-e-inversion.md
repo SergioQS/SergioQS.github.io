@@ -13,6 +13,8 @@ citation: true
 
 ## Conceptos que he aprendido
 
+### Reflexiones y algunas preguntas que me he hecho
+
 ¿Cuánto retorno mensual es suficiente para catalogar algo como un buen negocio?
 
 Para empezar veamos un ejemplo: un 1% mensual suena poco, pero si se compone durante 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT en Colombia o incluso mayor.

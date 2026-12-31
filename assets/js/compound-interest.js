@@ -132,21 +132,26 @@
       var other = grow(YEARS, plan.alternative);
       var difference = totalAt(YEARS) - other;
       var amountText = "<strong>" + money(Math.abs(difference)) + " " + plan.unit + "</strong>";
+      var chosen = Object.keys(plan.options).find((name) => Math.abs(plan.options[name] - plan.alternative) < 1e-9);
+      var rate = +(plan.alternative * 100).toFixed(2) + "%";
+      var against = en
+        ? "Against " + ({ ib01: "the IB01 bond ETF", cdt: "the Colombian CDT" }[chosen] || "an alternative at " + rate)
+        : "Frente " + ({ ib01: "al Bono IB01", cdt: "al CDT colombiano" }[chosen] || "a una alternativa al " + rate);
       var verdict;
       if (Math.abs(difference) < 0.5) {
-        verdict = en ? "Against that alternative you come out even." : "Frente a esa alternativa quedas igual.";
+        verdict = en ? against + " you come out even." : against + " quedas igual.";
       } else if (en) {
-        verdict = "Against that alternative you <strong>" + (difference > 0 ? "gain" : "lose") + "</strong> " + amountText;
+        verdict = against + " you <strong>" + (difference > 0 ? "gain" : "lose") + "</strong> " + amountText;
         verdict += " of today in 30 years. There you would have " + money(other) + ".";
       } else {
-        verdict = "Frente a esa alternativa <strong>" + (difference > 0 ? "ganas" : "pierdes") + "</strong> " + amountText;
+        verdict = against + " <strong>" + (difference > 0 ? "ganas" : "pierdes") + "</strong> " + amountText;
         verdict += " de hoy a 30 años. Allí tendrías " + money(other) + ".";
       }
       root.querySelector(".ci-verdict").innerHTML = verdict;
 
       // chart: usual (linear) scale, on narrow screens in a smaller box so its text stays readable
       var narrow = (chart.clientWidth || 680) < 520;
-      var box = { width: narrow ? 380 : 680, right: narrow ? 366 : 662, top: 26, bottom: 164 };
+      var box = { width: narrow ? 380 : 680, right: narrow ? 366 : 662, top: 26, bottom: 192 };
       var highest = 0;
       for (var m = 0; m <= YEARS * 4; m++) highest = Math.max(highest, totalAt(m / 4));
       highest = highest || 1;
@@ -164,7 +169,7 @@
       }
       for (var t = 0; t <= YEARS; t += narrow ? 10 : 5) {
         var last = t === YEARS;
-        svg += '<text x="' + x(t) + '" y="181" text-anchor="' + (last ? "end" : "middle") + '">';
+        svg += '<text x="' + x(t) + '" y="209" text-anchor="' + (last ? "end" : "middle") + '">';
         svg += t + (last ? (en ? " years" : " años") : "") + "</text>";
       }
       var line = "";
@@ -189,7 +194,7 @@
         svg += '<text class="ci-total" x="' + (x(mark) + (side === "end" ? 4 : -4)) + '" y="' + (at - 13) + '" text-anchor="';
         svg += side + '">' + money(totalAt(mark)) + "</text>";
       });
-      chart.setAttribute("viewBox", "0 0 " + box.width + " 186");
+      chart.setAttribute("viewBox", "0 0 " + box.width + " 214");
       chart.innerHTML = svg;
       chart.box = box;
       chart.setAttribute(
