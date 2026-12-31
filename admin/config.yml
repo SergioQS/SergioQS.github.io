@@ -141,5 +141,11 @@ collections:
             options:
               - { label: Izquierda, value: left }
               - { label: Derecha, value: right }
+      - name: collapsible
+        label: Secciones plegables
+        widget: boolean
+        default: false
+        required: false
+        hint: El texto debajo de cada subtítulo se puede plegar; empieza desplegado.
       - { name: related_posts, label: Entradas relacionadas, widget: hidden, default: false }
       - { name: citation, label: Cita, widget: hidden, default: true }

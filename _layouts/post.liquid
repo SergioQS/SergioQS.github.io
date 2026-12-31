@@ -92,6 +92,10 @@ layout: default
     </div>
   </article>
 
+  {% if page.collapsible %}
+    <script defer src="{{ '/assets/js/collapsible-sections.js' | relative_url | bust_file_cache }}"></script>
+  {% endif %}
+
   {% if page.citation %}
     {% include citation.liquid %}
   {% endif %}

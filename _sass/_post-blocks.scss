@@ -415,7 +415,8 @@ details.post-citation {
 
 // Tables written in Markdown: full width, a hairline under each row, quiet headers and figures that
 // line up. On phones wide ones scroll sideways.
-#markdown-content > table {
+#markdown-content > table,
+.fold > table {
   width: 100%;
   margin: 1.5rem 0 2rem;
   font-variant-numeric: tabular-nums;
@@ -463,5 +464,42 @@ details.post-citation {
     td {
       white-space: nowrap;
     }
+  }
+}
+
+// Sections that fold (assets/js/collapsible-sections.js): an arrow before the heading
+.fold {
+  margin-bottom: 1.25rem;
+
+  > summary {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      flex: none;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-right: 2px solid var(--global-theme-color);
+      border-bottom: 2px solid var(--global-theme-color);
+      content: "";
+      transform: translateY(-0.1rem) rotate(-45deg);
+      transition: transform 0.15s;
+    }
+
+    > :is(h2, h3, h4, h5, h6) {
+      margin: 0;
+    }
+  }
+
+  &[open] > summary::before {
+    transform: translateY(-0.2rem) rotate(45deg);
   }
 }

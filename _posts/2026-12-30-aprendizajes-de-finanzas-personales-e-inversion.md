@@ -9,13 +9,14 @@ tags: Finanzas Finance
 published: true
 related_posts: false
 citation: true
+collapsible: true
 ---
 
 ## Conceptos que he aprendido
 
 ### Reflexiones y algunas preguntas que me he hecho
 
-¿Cuánto retorno mensual es suficiente para catalogar algo como un buen negocio?
+#### ¿Cuánto retorno mensual es suficiente para catalogar algo como un buen negocio?
 
 Para empezar veamos un ejemplo: un 1% mensual suena poco, pero si se compone durante 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT en Colombia o incluso mayor.
 
@@ -36,7 +37,7 @@ Haciendo la misma cuenta, tenemos las siguientes ganancias después de la inflac
 
 A un año, el dinero se duplicaría después de la inflación con un rendimiento mensual sostenido poco mayor al $6\%$
 
-¿Si empezaras con 1000 usd, cuantas veces necesitarías duplicar tu dinero para tener un billón de dolares 1.000.000'000.000 ("trillion" en inglés)?
+#### ¿Si empezaras con 1000 USD, cuántas veces necesitarías duplicar tu dinero para tener un billón de dólares 1.000.000'000.000 ("trillion" en inglés)?
 
 $$
 \begin{aligned}
@@ -46,7 +47,7 @@ n &= \log_2(10^{9}) \approx 29.9
 \end{aligned}
 $$
 
-¿Cuál es el poder real del interés compuesto en el tiempo?
+#### ¿Cuál es el poder real del interés compuesto en el tiempo?
 
 Revisemos el ejemplo del ETF S&P 500, tomando su promedio E.A. de ganancias.
 
