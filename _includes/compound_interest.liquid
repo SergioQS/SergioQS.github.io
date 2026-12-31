@@ -1,6 +1,7 @@
 {%- comment -%}
-  Interactive compound interest: starting capital, a sustained monthly contribution, return and
-  inflation, in dollars or pesos. The chart shows one line, the total in today's purchasing power.
+  Interactive compound interest: starting capital, a monthly contribution that rises with
+  inflation, return, inflation and a safe alternative to compare with, in dollars or pesos. The chart
+  shows one line, the total in today's money.
   In a post: {% raw %}{% include compound_interest.liquid %}{% endraw %} (the writing panel's "Interactivo" cell writes it).
   Behaviour and starting values: assets/js/compound-interest.js. Look: _sass/_post-blocks.scss.
 {%- endcomment -%}
@@ -38,22 +39,37 @@
     <input type="range" min="0" max="20" step="0.1" data-ci="inflation" aria-labelledby="ci-inflation-label">
     <span class="ci-number"><input type="number" id="ci-inflation" min="0" max="20" step="any" data-ci="inflation"> %</span>
   </div>
-  <p class="ci-maths" aria-live="polite" aria-atomic="true"></p>
-  <p class="ci-title">
-    {% include t.liquid es="Total en poder de compra de hoy" en="Total in today's purchasing power" %} (<span data-ci-unit></span>)
-  </p>
+  <div class="ci-row">
+    <label for="ci-alternative" id="ci-alternative-label">{% include t.liquid es="Alternativa segura" en="Safe alternative" %}</label>
+    <input type="range" min="0" max="20" step="0.1" data-ci="alternative" aria-labelledby="ci-alternative-label">
+    <span class="ci-number"><input type="number" id="ci-alternative" min="0" max="20" step="any" data-ci="alternative"> %</span>
+  </div>
+  <div class="ci-options">
+    <button type="button" data-ci-alternative="ib01">
+      {% include t.liquid es="Bono IB01" en="IB01 bond ETF" %}
+      <span data-ci-rate></span>
+    </button>
+    <button type="button" data-ci-alternative="cdt">
+      {% include t.liquid es="CDT colombiano promedio" en="Average Colombian CDT" %}
+      <span data-ci-rate></span>
+    </button>
+  </div>
+  <p class="ci-verdict" aria-live="polite" aria-atomic="true"></p>
+  <p class="ci-title">{% include t.liquid es="Total en dinero de hoy" en="Total in today's money" %} (<span data-ci-unit></span>)</p>
   <svg class="ci-chart" role="img"></svg>
   <p class="ci-year"></p>
   <table class="ci-table">
     <thead>
       <tr>
         <th>{% include t.liquid es="Plazo" en="Term" %}</th>
-        <th>{% include t.liquid es="Dinero que pusiste" en="Money you put in" %}</th>
-        <th>{% include t.liquid es="Total, ajustado por inflación" en="Total, adjusted for inflation" %}</th>
+        <th>{% include t.liquid es="Pusiste" en="You put in" %}</th>
+        <th>{% include t.liquid es="Tienes" en="You have" %}</th>
+        <th>{% include t.liquid es="Ganancia real" en="Real gain" %}</th>
       </tr>
     </thead>
     <tbody></tbody>
   </table>
+  <ul class="ci-notes"></ul>
   <noscript>{% include t.liquid es="Este visualizador necesita JavaScript." en="This tool needs JavaScript." %}</noscript>
 </div>
 <script defer src="{{ '/assets/js/compound-interest.js' | relative_url | bust_file_cache }}"></script>

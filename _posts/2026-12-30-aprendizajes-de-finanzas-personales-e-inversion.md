@@ -40,12 +40,10 @@ Voy a proponer algunos ejemplos para ganar intuición sobre el interés compuest
 
 Ahora revisemos el ejemplo del ETF del S&P 500, tomando su promedio E.A. de ganancias. Puede intuirse que encontrar un negocio que rente más de 4% mensual y sea sostenible en el tiempo es algo muy difícil, pero vale la pena ver qué tanto cambia el panorama con cada uno de estos porcentajes.
 
-Desde 1928, el S&P 500 ha rentado en promedio un $10\%$ anual reinvirtiendo los dividendos, y la inflación promedio del dólar en ese mismo periodo ha sido del $3\%$ ([fuente](https://wealthvieu.com/investing/stocks/average-stock-market-return/)). Ese $10\%$ anual corresponde a un rendimiento mensual de $i = 1.10^{1/12} - 1 \approx 0.797\%$. Si aportamos 100 USD al final de cada mes durante 30 años, es decir, 36,000 USD en total, tendríamos:
+Desde 1928, el S&P 500 ha rentado en promedio un $10\%$ anual reinvirtiendo los dividendos, y la inflación promedio del dólar en ese mismo periodo ha sido del $3\%$ ([fuente](https://wealthvieu.com/investing/stocks/average-stock-market-return/)). Al descontar esa inflación queda un rendimiento real de $1.10 / 1.03 - 1 \approx 6.8\%$ anual, que corresponde a $r = (1.10 / 1.03)^{1/12} - 1 \approx 0.55\%$ mensual.
 
-$$100 \cdot \frac{(1 + i)^{360} - 1}{i} \approx 206{,}284 \text{ USD}$$
+Si aportamos 100 USD al final de cada mes durante 30 años, subiendo el aporte con la inflación, habremos puesto 36,000 USD de hoy y tendríamos:
 
-Al descontar la inflación de esos 30 años, el total en dólares de hoy sería:
-
-$$\frac{206{,}284}{1.03^{30}} \approx 84{,}986 \text{ USD}$$
+$$100 \cdot \frac{(1 + r)^{360} - 1}{r} \approx 112{,}642 \text{ USD de hoy}$$
 
 {% include compound_interest.liquid %}

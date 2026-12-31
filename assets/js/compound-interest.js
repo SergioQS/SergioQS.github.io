@@ -1,18 +1,45 @@
 // Interactive compound interest (_includes/compound_interest.liquid).
-// Each month the total earns the monthly return and then receives the contribution, which stays the
-// same amount for 30 years. Everything shown is divided by (1 + inflation)^years: today's money.
+// Everything is in today's money. The contribution rises with inflation, so it is always the same amount
+// of today's money, and both it and the capital grow at the real return: (1 + yearly) / (1 + inflation) - 1.
 (function () {
   "use strict";
 
   var YEARS = 30;
   var MARKS = [10, 20, 30];
-  var MAX = { initial: 1e12, contribution: 1e10, monthly: 7, yearly: 125.22, inflation: 20 };
+  var MAX = { initial: 1e12, contribution: 1e10, monthly: 7, yearly: 125.22, inflation: 20, alternative: 20 };
+  // Yearly inflation used to start with, and to turn a return in dollars into pesos and back
+  // (relative purchasing power parity: the dollar rises by the difference between both inflations)
+  var DOLLAR = 0.03;
+  var PESO = 0.071;
+  // Safe alternatives, December 2026: average yield to maturity of the ETF IB01 (29th, ishares.com) and
+  // average 360-day CDT (week of the 14th to the 20th, vanguardia.com)
+  var IB01 = 0.0444;
+  var CDT = 0.1254;
+  var toPesos = (rate) => ((1 + rate) * (1 + PESO)) / (1 + DOLLAR) - 1;
+  var toDollars = (rate) => ((1 + rate) * (1 + DOLLAR)) / (1 + PESO) - 1;
   // Starting values, and how far the money sliders go, in each currency
   var CURRENCIES = {
-    usd: { unit: "USD", initial: 0, contribution: 100, inflation: 0.03, sliders: { initial: [50000, 500], contribution: [2000, 25] } },
-    cop: { unit: "COP", initial: 0, contribution: 400000, inflation: 0.071, sliders: { initial: [200e6, 1e6], contribution: [8e6, 50000] } },
+    usd: {
+      unit: "USD",
+      initial: 0,
+      contribution: 100,
+      yearly: 0.1,
+      inflation: DOLLAR,
+      alternative: IB01,
+      options: { ib01: IB01, cdt: toDollars(CDT) },
+      sliders: { initial: [50000, 500], contribution: [2000, 25] },
+    },
+    cop: {
+      unit: "COP",
+      initial: 0,
+      contribution: 400000,
+      yearly: 0.144,
+      inflation: PESO,
+      alternative: CDT,
+      options: { ib01: toPesos(IB01), cdt: CDT },
+      sliders: { initial: [200e6, 1e6], contribution: [8e6, 50000] },
+    },
   };
-  var YEARLY_RETURN = 0.1;
 
   function english() {
     return document.documentElement.getAttribute("data-lang") === "en";
@@ -27,11 +54,13 @@
   }
 
   // Spanish "billón" is the English "trillion"
-  function money(value) {
+  function money(value, short) {
+    if (value <= -0.5) return "−" + money(-value, short);
     if (value < 1e6) return whole(value);
     var en = english();
     var large = value >= 1e12;
     var units = +(value / (large ? 1e12 : 1e6)).toFixed(value < 1e9 || large ? 2 : 0);
+    if (short) return units.toLocaleString("en-US") + (large ? (en ? " T" : " B") : " M");
     var name = large ? (en ? " trillion" : " billones") : en ? " million" : " millones";
     if (!en && units === 1) name = large ? " billón" : " millón";
     return units.toLocaleString("en-US") + name;
@@ -56,25 +85,32 @@
     root.dataset.ready = "true";
     var chart = root.querySelector(".ci-chart");
     var inputs = root.querySelectorAll("input[data-ci]");
-    var monthly = Math.pow(1 + YEARLY_RETURN, 1 / 12) - 1;
     var plans = {
       usd: Object.assign({}, CURRENCIES.usd),
       cop: Object.assign({}, CURRENCIES.cop),
     };
-    var plan = plans.usd; // each currency keeps its own amounts and inflation
+    var plan = plans.usd; // each currency keeps its own values
     var year = null; // the one under the pointer
 
-    function totalAt(t) {
-      var growth = Math.pow(1 + monthly, 12 * t);
-      var added = monthly > 1e-9 ? (growth - 1) / monthly : 12 * t;
-      return (plan.initial * growth + plan.contribution * added) / Math.pow(1 + plan.inflation, t);
+    // in today's money, at a yearly return
+    function grow(t, yearly) {
+      var month = Math.pow((1 + yearly) / (1 + plan.inflation), 1 / 12) - 1;
+      var growth = Math.pow(1 + month, 12 * t);
+      var added = Math.abs(month) > 1e-9 ? (growth - 1) / month : 12 * t;
+      return plan.initial * growth + plan.contribution * added;
     }
+    var totalAt = (t) => grow(t, plan.yearly);
+    var putAt = (t) => plan.initial + plan.contribution * 12 * t;
 
     function draw(source) {
       var en = english();
-      var yearly = Math.pow(1 + monthly, 12) - 1;
-      var real = (1 + yearly) / (1 + plan.inflation) - 1;
-      var rates = { monthly: monthly, yearly: yearly, inflation: plan.inflation };
+      var real = (1 + plan.yearly) / (1 + plan.inflation) - 1;
+      var rates = {
+        monthly: Math.pow(1 + plan.yearly, 1 / 12) - 1,
+        yearly: plan.yearly,
+        inflation: plan.inflation,
+        alternative: plan.alternative,
+      };
 
       inputs.forEach(function (input) {
         var name = input.dataset.ci;
@@ -94,15 +130,26 @@
         unit.textContent = plan.unit;
       });
 
-      var maths = root.querySelector(".ci-maths");
-      maths.innerHTML =
-        (en ? "Yearly return after inflation: " : "Rendimiento anual después de la inflación: ") +
-        (1 + yearly).toFixed(4) +
-        " ÷ " +
-        (1 + plan.inflation).toFixed(3) +
-        " − 1 = <strong>" +
-        percent(real) +
-        "</strong>";
+      root.querySelectorAll("[data-ci-alternative]").forEach(function (button) {
+        var rate = plan.options[button.dataset.ciAlternative];
+        button.querySelector("[data-ci-rate]").textContent = percent(rate);
+        button.setAttribute("aria-pressed", String(Math.abs(rate - plan.alternative) < 1e-9));
+      });
+
+      var other = grow(YEARS, plan.alternative);
+      var difference = totalAt(YEARS) - other;
+      var amountText = "<strong>" + money(Math.abs(difference)) + " " + plan.unit + "</strong>";
+      var verdict;
+      if (Math.abs(difference) < 0.5) {
+        verdict = en ? "Against that alternative you come out even." : "Frente a esa alternativa quedas igual.";
+      } else if (en) {
+        verdict = "Against that alternative you <strong>" + (difference > 0 ? "gain" : "lose") + "</strong> " + amountText;
+        verdict += " of today in 30 years. There you would have " + money(other) + ".";
+      } else {
+        verdict = "Frente a esa alternativa <strong>" + (difference > 0 ? "ganas" : "pierdes") + "</strong> " + amountText;
+        verdict += " de hoy a 30 años. Allí tendrías " + money(other) + ".";
+      }
+      root.querySelector(".ci-verdict").innerHTML = verdict;
 
       // chart: usual (linear) scale, on narrow screens in a smaller box so its text stays readable
       var narrow = (chart.clientWidth || 680) < 520;
@@ -154,7 +201,7 @@
       chart.box = box;
       chart.setAttribute(
         "aria-label",
-        (en ? "Total in today's purchasing power: " : "Total en poder de compra de hoy: ") +
+        (en ? "Total in today's money: " : "Total en dinero de hoy: ") +
           MARKS.map((mark) => mark + (en ? " years, " : " años, ") + money(totalAt(mark)) + " " + plan.unit).join("; ")
       );
 
@@ -168,9 +215,44 @@
       }
 
       root.querySelector(".ci-table tbody").innerHTML = MARKS.map(function (mark) {
-        var cells = [mark + (en ? " years" : " años"), money(plan.initial + plan.contribution * 12 * mark), money(totalAt(mark))];
+        var cells = [
+          mark + (en ? " years" : " años"),
+          money(putAt(mark), narrow),
+          money(totalAt(mark), narrow),
+          money(totalAt(mark) - putAt(mark), narrow),
+        ];
         return "<tr><td>" + cells.join("</td><td>") + "</td></tr>";
       }).join("");
+
+      var pesos = plan === plans.cop;
+      var fisher = "(1 + " + +plan.yearly.toFixed(4) + ") ÷ (1 + " + +plan.inflation.toFixed(4) + ") − 1 = <strong>" + percent(real) + "</strong>";
+      var notes = en
+        ? [
+            "Everything is in today's money: inflation is already taken out.",
+            "The monthly contribution rises with inflation, so it always buys the same.",
+            "Real yearly return: " + fisher + ".",
+            "Rates of December 2026: IB01 (US Treasury bonds of less than a year), 4.44% in dollars; average 360-day CDT, 12.54% in pesos.",
+          ]
+        : [
+            "Todo está en dinero de hoy: ya se descontó la inflación.",
+            "El aporte mensual sube con la inflación, así que siempre compra lo mismo.",
+            "Rendimiento real anual: " + fisher + ".",
+            "Tasas de diciembre de 2026: IB01 (bonos del Tesoro de EE. UU. a menos de un año), 4.44% en dólares; CDT promedio a 360 días, 12.54% en pesos.",
+          ];
+      if (pesos) {
+        notes.push(
+          en
+            ? "The starting 14.4% is the S&P 500's 10% in dollars, turned into pesos: 1.10 × 1.071 ÷ 1.03 − 1. It assumes the dollar rises by the difference between inflation in Colombia (7.1%) and in the US (3%). The IB01 is converted the same way."
+            : "El 14.4% inicial es el 10% del S&P 500 en dólares, pasado a pesos: 1.10 × 1.071 ÷ 1.03 − 1. Supone que el dólar sube según la diferencia entre la inflación de Colombia (7.1%) y la de EE. UU. (3%). El IB01 se convierte igual."
+        );
+      } else {
+        notes.push(
+          en
+            ? "The CDT is turned into dollars assuming the dollar rises by the difference between inflation in Colombia (7.1%) and in the US (3%)."
+            : "El CDT se pasa a dólares suponiendo que el dólar sube según la diferencia entre la inflación de Colombia (7.1%) y la de EE. UU. (3%)."
+        );
+      }
+      root.querySelector(".ci-notes").innerHTML = "<li>" + notes.join("</li><li>") + "</li>";
     }
 
     inputs.forEach(function (input) {
@@ -179,10 +261,8 @@
         var value = input.type === "text" ? amount(input.value) : parseFloat(input.value);
         if (!(value >= 0)) return;
         value = Math.min(value, MAX[name]);
-        if (name === "monthly") monthly = value / 100;
-        else if (name === "yearly") monthly = Math.pow(1 + value / 100, 1 / 12) - 1;
-        else if (name === "inflation") plan.inflation = value / 100;
-        else plan[name] = value;
+        if (name === "monthly") plan.yearly = Math.pow(1 + value / 100, 12) - 1;
+        else plan[name] = plan.sliders[name] ? value : value / 100;
         draw(input);
       });
       input.addEventListener("change", function () {
@@ -192,6 +272,12 @@
     root.querySelectorAll("[data-ci-currency]").forEach(function (button) {
       button.addEventListener("click", function () {
         plan = plans[button.dataset.ciCurrency];
+        draw();
+      });
+    });
+    root.querySelectorAll("[data-ci-alternative]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        plan.alternative = plan.options[button.dataset.ciAlternative];
         draw();
       });
     });
