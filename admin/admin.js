@@ -319,6 +319,9 @@
           var a = parseArgs(args);
           return put(pdfHtml(a.path, a.pages, ctx));
         })
+        .replace(/\{%-?\s*include\s+(\w+)\.liquid\s*-?%\}/g, function (all, name) {
+          return WIDGETS[name] ? put('<p class="preview-note">Interactivo: ' + esc(WIDGETS[name]) + ". Se ve y funciona en el sitio.</p>") : all;
+        })
         .replace(/\{%-?\s*(end)?raw\s*-?%\}\n?/g, "")
         .replace(/\{%[\s\S]*?%\}/g, "");
     });
@@ -722,6 +725,7 @@
    *      text   -> markdown (LaTeX allowed)          code   -> ```julia ... ```
    *      output -> ```output ... ```                 figure -> {% include figure.liquid path="..." caption="..." %}
    *      pdf    -> {% include pdf.liquid path="..." %}
+   *      widget -> {% include compound_interest.liquid %} (an interactive tool of the site, see WIDGETS)
    *      plot   -> the figures Python drew (several: in <div class="figure-grid"> when two per row),
    *                then its code in <details class="figure-code">
    * ---------------------------------------------------------------------------------------- */
@@ -741,7 +745,9 @@
     ["rust", "Rust"],
     ["text", "Texto plano"],
   ];
-  var KINDS = { text: "Texto", code: "Código", plot: "Gráfica Python", output: "Salida", figure: "Figura", pdf: "PDF" };
+  var KINDS = { text: "Texto", code: "Código", plot: "Gráfica Python", output: "Salida", figure: "Figura", pdf: "PDF", widget: "Interactivo" };
+  // interactive tools of the site: file in _includes -> name shown in the panel
+  var WIDGETS = { compound_interest: "Interés compuesto e inflación" };
   var FIGURE_SIZES = [
     ["", "Ancho completo"],
     ["75%", "75 %"],
@@ -859,6 +865,7 @@
       cell.code = "";
     }
     if (type === "output") cell.text = "";
+    if (type === "widget") cell.name = Object.keys(WIDGETS)[0];
     if (type === "plot") {
       cell.code = "";
       cell.figures = []; // { path, caption, args }
@@ -977,6 +984,12 @@
         cells.push(newCell("figure", { path: args.path || "", caption: args.caption || "", size: args["max-width"] || "", args: rest }));
         continue;
       }
+      var widget = lines[i].match(/^\{%-?\s*include\s+(\w+)\.liquid\s*-?%\}\s*$/);
+      if (widget && WIDGETS[widget[1]]) {
+        flush();
+        cells.push(newCell("widget", { name: widget[1] }));
+        continue;
+      }
       var pdf = lines[i].match(/^\{%-?\s*include\s+pdf\.liquid\s+(.*?)-?%\}\s*$/);
       if (pdf) {
         flush();
@@ -1028,6 +1041,7 @@
         if (cell.type === "code") return cell.code.trim() || cell.lang ? fenced(cell.lang || "", cell.code || "") : "";
         if (cell.type === "output") return cell.text.trim() ? fenced("output", cell.text) : "";
         if (cell.type === "figure") return figureTag(cell);
+        if (cell.type === "widget") return "{% include " + cell.name + ".liquid %}";
         if (cell.type === "plot") {
           var several = cell.figures.length > 1;
           var tags = cell.figures.map(function (figure) {
@@ -1594,6 +1608,18 @@
                   FIGURE_SIZES.map((pair) => h("option", { key: pair[0], value: pair[0] }, pair[1]))
                 )
               : null
+          )
+        );
+      } else if (cell.type === "widget") {
+        bodyParts.push(
+          h(
+            "div",
+            { key: "widget", className: "cell-figure-fields" },
+            h(
+              "select",
+              { className: "cell-lang", value: cell.name, onChange: (event) => self.update(cell.id, { name: event.target.value }) },
+              Object.keys(WIDGETS).map((name) => h("option", { key: name, value: name }, WIDGETS[name]))
+            )
           )
         );
       } else if (cell.type === "output") {

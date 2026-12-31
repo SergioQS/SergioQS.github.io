@@ -1,0 +1,47 @@
+{%- comment -%}
+  Interactive compound interest: monthly or yearly return, inflation, a 30-year chart and a table.
+  In a post: {% raw %}{% include compound_interest.liquid %}{% endraw %} (the writing panel's "Interactivo" cell writes it).
+  Behaviour: assets/js/compound-interest.js. Look: _sass/_post-blocks.scss.
+{%- endcomment -%}
+<div class="ci" data-compound-interest>
+  <div class="ci-row">
+    <label for="ci-monthly">{% include t.liquid es="Rendimiento mensual" en="Monthly return" %}</label>
+    <input type="range" min="0" max="7" step="0.1" value="1" data-ci="monthly">
+    <span class="ci-number"><input type="number" id="ci-monthly" min="0" max="7" step="0.1" value="1" data-ci="monthly"> %</span>
+  </div>
+  <div class="ci-row">
+    <label for="ci-yearly">{% include t.liquid es="Rendimiento anual" en="Yearly return" %}</label>
+    <input type="range" min="0" max="125" step="0.5" value="12.5" data-ci="yearly">
+    <span class="ci-number"><input type="number" id="ci-yearly" min="0" max="125.22" step="0.1" value="12.68" data-ci="yearly"> %</span>
+  </div>
+  <div class="ci-row">
+    <label for="ci-inflation">{% include t.liquid es="Inflación anual" en="Yearly inflation" %}</label>
+    <input type="range" min="0" max="20" step="0.1" value="7.1" data-ci="inflation">
+    <span class="ci-number"><input type="number" id="ci-inflation" min="0" max="20" step="0.1" value="7.1" data-ci="inflation"> %</span>
+  </div>
+  <div class="ci-presets">
+    <button type="button" data-ci-inflation="7.1">{% include t.liquid es="Pesos: 7.1%" en="Pesos: 7.1%" %}</button>
+    <button type="button" data-ci-inflation="3.7">{% include t.liquid es="Dólares: 3.7%" en="Dollars: 3.7%" %}</button>
+    <button type="button" data-ci-inflation="0">{% include t.liquid es="Sin inflación" en="No inflation" %}</button>
+  </div>
+  <p class="ci-maths" aria-live="polite" aria-atomic="true"></p>
+  <div class="ci-legend">
+    <span><i class="ci-line is-real"></i>{% include t.liquid es="En poder de compra de hoy" en="In today's purchasing power" %}</span>
+    <span><i class="ci-line is-nominal"></i>{% include t.liquid es="Sin descontar inflación" en="Before inflation" %}</span>
+  </div>
+  <svg class="ci-chart" role="img"></svg>
+  <p class="ci-year"></p>
+  <table class="ci-table">
+    <thead>
+      <tr>
+        <th>{% include t.liquid es="Plazo" en="Term" %}</th>
+        <th>{% include t.liquid es="1 se vuelve" en="1 becomes" %}</th>
+        <th>{% include t.liquid es="Los precios se multiplican por" en="Prices multiply by" %}</th>
+        <th>{% include t.liquid es="En poder de compra" en="In purchasing power" %}</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <noscript>{% include t.liquid es="Este visualizador necesita JavaScript." en="This tool needs JavaScript." %}</noscript>
+</div>
+<script defer src="{{ '/assets/js/compound-interest.js' | relative_url | bust_file_cache }}"></script>
