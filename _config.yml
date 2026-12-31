@@ -6,20 +6,14 @@ title: Sergio Quiroga-Sandoval
 first_name: Sergio
 middle_name:
 last_name: Quiroga-Sandoval
-contact_note: >
-  You can even add a little note about which of these is the best way to reach you.
-contact_note_es: >
-  Incluso puedes añadir una pequeña nota sobre cuál de estos es el mejor medio para contactarte.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
   Personal website of Sergio Quiroga-Sandoval. A collection of projects and blog posts on mathematics, computer science, philosophy and other areas.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-  Photos from <a href="https://unsplash.com" target="_blank">Unsplash</a>.
 footer_text_es: >
   Hecho con <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> y el tema <a href="https://github.com/alshedivat/al-folio">al-folio</a>.
   Alojado en <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-  Fotos de <a href="https://unsplash.com" target="_blank">Unsplash</a>.
 keywords: mathematics, computer-science, philosophy, jekyll, al-folio # add your own keywords or leave empty
 lang: es # the default language of your site (English is available with the ES | EN switch in the navbar) (for example: en, fr, cn, ru, etc.)
 icon: ⚛️ # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
