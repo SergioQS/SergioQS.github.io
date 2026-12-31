@@ -5,7 +5,7 @@ date: 2026-12-30 18:12:00-0500
 description: En este proyecto documento los aprendizajes que me deja invertir en
   la bolsa y conceptos clave que identifico en el camino o quisiera documentar.
 categories: projects
-tags: Finanzas Finance Stocks Market Options ROI PersonalFinance
+tags: Finanzas Finance
 published: true
 related_posts: false
 citation: true
