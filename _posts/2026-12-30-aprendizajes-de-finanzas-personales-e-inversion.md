@@ -15,11 +15,11 @@ citation: true
 
 ¿Cuánto retorno mensual es suficiente para catalogar algo como un buen negocio?
 
-Traducir rendimientos mensuales de 1%, 2%, 3%, 4%, 6% a anuales:
+Para empezar veamos un ejemplo: un 1% mensual suena poco, pero si se compone durante 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT en Colombia o incluso mayor.
 
-Para empezar veamos un ejemplo: un 1% mensual por 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT o incluso mayor, dependiendo de la inflación anual, que en 2026 en pesos se estima en un valor entre $6.7\%$ y $7.1\%$ y para el dólar en un valor entre $3.4\%$ y $3.7\%$. Tomando los valores más altos de estos rangos de inflación, podríamos concluir que este escenario da un $5\%$ para el peso y un $8.66\%$ para el dólar.
+La inflación del peso colombiano en 2026 se estima en un valor entre $6.7\%$ y $7.1\%$ (a 31 de diciembre aún no está la cifra exacta) y para el dólar en un valor entre $3.4\%$ y $3.7\%$. Tomando los valores más altos de estos rangos, concluimos que este $1\%$ genera un $5\%$ para el peso y un $8.66\%$ para el dólar.
 
-Haciendo la misma cuenta, tenemos la siguiente tabla de ganancias después de la inflación para los demás rendimientos mensuales:
+Haciendo la misma cuenta, tenemos las siguientes ganancias después de la inflación para otros valores de rendimiento mensual:
 
 | Rendimiento mensual | Tasa E.A. | Real COP ($\pi = 7.1\%$) | Real USD ($\pi = 3.7\%$) |
 | ------------------- | --------: | -----------------------: | -----------------------: |
@@ -32,13 +32,21 @@ Haciendo la misma cuenta, tenemos la siguiente tabla de ganancias después de la
 | 6.0%                |   101.22% |                   87.88% |                   94.04% |
 | 7.0%                |   125.22% |                  110.29% |                  117.18% |
 
-Al hacer un negocio se busca multiplicar el dinero invertido; esta tabla nos da un mapa de qué negocios pueden catalogarse como buenos teniendo en cuenta solo sus rendimientos mensuales.
+A un año, el dinero se duplicaría después de la inflación con un rendimiento mensual sostenido poco mayor al $6\%$
+
+¿Si empezaras con 1000 usd, cuantas veces necesitarías duplicar tu dinero para tener un billón de dolares 1.000.000'000.000 ("trillion" en inglés)?
+
+$$
+\begin{aligned}
+1000 \times 2^n &= 10^{12} \\
+2^n &= 10^{9} \\
+n &= \log_2(10^{9}) \approx 29.9
+\end{aligned}
+$$
 
 ¿Cuál es el poder real del interés compuesto en el tiempo?
 
-Voy a proponer algunos ejemplos para ganar intuición sobre el interés compuesto y qué tan bajos pueden ser los rendimientos mensuales de un negocio y aun así escalar a 20 años de manera satisfactoria.
-
-Ahora revisemos el ejemplo del ETF del S&P 500, tomando su promedio E.A. de ganancias. Puede intuirse que encontrar un negocio que rente más de 4% mensual y sea sostenible en el tiempo es algo muy difícil, pero vale la pena ver qué tanto cambia el panorama con cada uno de estos porcentajes.
+Revisemos el ejemplo del ETF S&P 500, tomando su promedio E.A. de ganancias.
 
 Desde 1928, el S&P 500 ha rentado en promedio un $10\%$ anual reinvirtiendo los dividendos, y la inflación promedio del dólar en ese mismo periodo ha sido del $3\%$ ([fuente](https://wealthvieu.com/investing/stocks/average-stock-market-return/)). Al descontar esa inflación queda un rendimiento real de $1.10 / 1.03 - 1 \approx 6.8\%$ anual, que corresponde a $r = (1.10 / 1.03)^{1/12} - 1 \approx 0.55\%$ mensual.
 
