@@ -17,7 +17,7 @@ citation: true
 
 Traducir rendimientos mensuales de 1%, 2%, 3%, 4%, 6% a anuales:
 
-Para empezar veamos un ejemplo: un 1% mensual por 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT o incluso mayor, dependiendo de la inflación anual, que en 2026 en pesos se estima en un valor entre $6.7\%$ y $7.1\%$ y para el dólar en un valor entre $3.4\%$ y $3.7\%$. Tomando los valores más altos de estos rangos de inflación, podríamos concluir que este escenario da un $5\%$ para el peso y un $8\%$ para el dólar.
+Para empezar veamos un ejemplo: un 1% mensual por 12 meses corresponde a $1.01^{12} \approx 1.1268$, es decir, $12.68\%$ E.A. Un rendimiento similar al de un buen CDT o incluso mayor, dependiendo de la inflación anual, que en 2026 en pesos se estima en un valor entre $6.7\%$ y $7.1\%$ y para el dólar en un valor entre $3.4\%$ y $3.7\%$. Tomando los valores más altos de estos rangos de inflación, podríamos concluir que este escenario da un $5\%$ para el peso y un $8.66\%$ para el dólar.
 
 Haciendo la misma cuenta, tenemos la siguiente tabla de ganancias después de la inflación para los demás rendimientos mensuales:
 
