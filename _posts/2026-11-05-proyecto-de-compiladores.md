@@ -6,7 +6,7 @@ description: Se documenta todo el proceso de trabajo realizado para el proyecto
   de compiladores.
 categories: software-projects
 tags: Compiladores LenguajesDeProgramación
-image: https://images.unsplash.com/photo-1792718291248-f09734a68d6f?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D
+image: assets/img/NeuralCompiler.png
 published: true
 related_posts: false
 citation: true
