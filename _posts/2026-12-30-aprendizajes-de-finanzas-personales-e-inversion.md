@@ -38,19 +38,14 @@ Al hacer un negocio se busca multiplicar el dinero invertido; esta tabla nos da 
 
 Voy a proponer algunos ejemplos para ganar intuición sobre el interés compuesto y qué tan bajos pueden ser los rendimientos mensuales de un negocio y aun así escalar a 20 años de manera satisfactoria.
 
-Empecemos con el cálculo de componer a 20 y 30 años para los intereses de la tabla anterior. Puede intuirse que encontrar un negocio que rente más de 4% mensual y sea sostenible en el tiempo es algo muy difícil, pero vale la pena ver qué tanto cambia el panorama con cada uno de estos porcentajes.
+Ahora revisemos el ejemplo del ETF del S&P 500, tomando su promedio E.A. de ganancias. Puede intuirse que encontrar un negocio que rente más de 4% mensual y sea sostenible en el tiempo es algo muy difícil, pero vale la pena ver qué tanto cambia el panorama con cada uno de estos porcentajes.
 
-Primero una tabla y luego un visualizador interactivo a 30 años.
+Desde 1928, el S&P 500 ha rentado en promedio un $10\%$ anual reinvirtiendo los dividendos, y la inflación promedio del dólar en ese mismo periodo ha sido del $3\%$ ([fuente](https://wealthvieu.com/investing/stocks/average-stock-market-return/)). Ese $10\%$ anual corresponde a un rendimiento mensual de $i = 1.10^{1/12} - 1 \approx 0.797\%$. Si aportamos 100 USD al final de cada mes durante 30 años, es decir, 36,000 USD en total, tendríamos:
 
-| Tasa mensual | Equivalente anual | 5 años |   10 años |     20 años |         30 años |
-| -----------: | ----------------: | -----: | --------: | ----------: | --------------: |
-|         0.5% |             6.17% |  1.35x |     1.82x |       3.31x |           6.02x |
-|         1.0% |            12.68% |  1.82x |     3.30x |      10.89x |          35.95x |
-|         1.5% |            19.56% |  2.44x |     5.97x |      35.63x |         212.70x |
-|         2.0% |            26.82% |  3.28x |    10.77x |     115.89x |       1,247.56x |
-|         3.0% |            42.58% |  5.89x |    34.71x |   1,204.85x |      41,821.62x |
-|         4.0% |            60.10% | 10.52x |   110.66x |  12,246.20x |      1,355,196x |
-|         6.0% |           101.22% | 32.99x | 1,088.19x |  1,184,153x |  1,288,580,323x |
-|         7.0% |           125.22% | 57.95x | 3,357.79x | 11,274,743x | 37,858,200,475x |
+$$100 \cdot \frac{(1 + i)^{360} - 1}{i} \approx 206{,}284 \text{ USD}$$
+
+Al descontar la inflación de esos 30 años, el total en dólares de hoy sería:
+
+$$\frac{206{,}284}{1.03^{30}} \approx 84{,}986 \text{ USD}$$
 
 {% include compound_interest.liquid %}

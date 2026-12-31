@@ -197,7 +197,7 @@ details.post-citation {
 
   .ci-row {
     display: grid;
-    grid-template-columns: 10.5rem 1fr auto;
+    grid-template-columns: 10.5rem 1fr 11rem;
     gap: 0.9rem;
     align-items: center;
     margin-bottom: 0.6rem;
@@ -212,8 +212,16 @@ details.post-citation {
     accent-color: var(--global-theme-color);
   }
 
-  input[type="number"],
-  .ci-presets button {
+  .ci-number {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+
+  .ci-number input,
+  .ci-currency button {
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--global-divider-color);
     border-radius: 4px;
@@ -222,21 +230,25 @@ details.post-citation {
     font: inherit;
   }
 
-  input[type="number"] {
+  .ci-number input {
     width: 5.5rem;
     text-align: right;
   }
 
-  .ci-presets {
+  .ci-number input[type="text"] {
+    width: 7.75rem;
+  }
+
+  .ci-currency {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin: 0.9rem 0;
+    margin-bottom: 1.1rem;
   }
 
-  .ci-presets button {
+  .ci-currency button {
     padding: 0.25rem 0.75rem;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     cursor: pointer;
 
     &:hover,
@@ -254,23 +266,9 @@ details.post-citation {
     line-height: 1.9;
   }
 
-  .ci-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.25rem;
-    font-size: 0.8rem;
-  }
-
-  .ci-line {
-    display: inline-block;
-    width: 1.5rem;
-    margin-right: 0.4rem;
-    border-top: 2.5px solid var(--global-theme-color);
-    vertical-align: middle;
-
-    &.is-nominal {
-      border-top: 2px dotted var(--global-text-color-light);
-    }
+  .ci-title {
+    margin: 0;
+    font-weight: 600;
   }
 
   .ci-chart {
@@ -283,9 +281,20 @@ details.post-citation {
       fill: var(--global-text-color-light);
       font-size: 12px;
     }
+
+    // totals at 10, 20 and 30 years, readable over the line
+    .ci-total {
+      fill: var(--global-text-color);
+      stroke: var(--global-bg-color);
+      stroke-width: 4px;
+      paint-order: stroke;
+      font-size: 14px;
+      font-weight: 600;
+    }
   }
 
   .ci-year {
+    min-height: 1.5em;
     margin: 0 0 1rem;
     color: var(--global-text-color-light);
     font-size: 0.85rem;
@@ -301,6 +310,10 @@ details.post-citation {
       border-bottom: 1px solid var(--global-divider-color);
       font-size: 0.85rem;
       text-align: right;
+    }
+
+    td {
+      white-space: nowrap;
     }
 
     th {
