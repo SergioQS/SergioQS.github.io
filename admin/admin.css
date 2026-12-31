@@ -1086,11 +1086,27 @@ html[data-theme] [class*="-Toast"] {
   border-radius: 4px;
 }
 
-.cell-plot-fields {
-  display: flex;
-  gap: 0.5rem;
+.cell-plot-figures {
+  display: grid;
+  gap: 0.8rem;
 }
 
-.cell-plot-fields .cell-input {
-  flex: 1;
+.cell-plot-figures.is-several {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cell-plot-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.cell-plot-figure .cell-input {
+  flex: none;
+  width: 100%;
+}
+
+.cell-plot-layout {
+  align-self: flex-start;
 }

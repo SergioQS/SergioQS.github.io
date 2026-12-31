@@ -722,7 +722,8 @@
    *      text   -> markdown (LaTeX allowed)          code   -> ```julia ... ```
    *      output -> ```output ... ```                 figure -> {% include figure.liquid path="..." caption="..." %}
    *      pdf    -> {% include pdf.liquid path="..." %}
-   *      plot   -> the figure Python drew, then its code in <details class="figure-code">
+   *      plot   -> the figures Python drew (several: in <div class="figure-grid"> when two per row),
+   *                then its code in <details class="figure-code">
    * ---------------------------------------------------------------------------------------- */
   var LANGUAGES = [
     ["python", "Python"],
@@ -763,7 +764,7 @@
   /* Python plots: the code runs in the browser (admin/python-worker.js) and the PNG is saved with
    * the post, so the site never runs Python. The file name carries a fingerprint of the code: that
    * is how the panel knows, also in later sessions, that the code changed after the last run. */
-  var PLOT_NAME = /(?:^|\/)grafica-([0-9a-z]+)-[0-9a-z]+\.png$/;
+  var PLOT_NAME = /(?:^|\/)grafica-([0-9a-z]+)-([0-9a-z]+?)(?:-\d+)?\.png$/;
   var PLOT_SUMMARY = '<summary><span class="l-es" lang="es">Ver código</span><span class="l-en" lang="en">Show code</span></summary>';
 
   function codeFingerprint(code) {
@@ -773,9 +774,42 @@
     return hash.toString(36);
   }
 
+  // the figures of one run share fingerprint and time: grafica-<code>-<time>-1.png, -2.png...
+  function plotRun(path) {
+    var match = String(path || "").match(PLOT_NAME);
+    return match ? match[1] + "-" + match[2] : "";
+  }
+
   function plotIsCurrent(cell) {
-    var match = String(cell.path || "").match(PLOT_NAME);
+    var match = cell.figures.length && String(cell.figures[0].path).match(PLOT_NAME);
     return !!match && match[1] === codeFingerprint(cell.code);
+  }
+
+  // Forget images of earlier runs that wait to be saved with the entry; otherwise every attempt
+  // would end up in the repository. Decap gives fields no way to do this, so its store is found
+  // through React; if a future version moves it, the only effect is a few unused images.
+  function dropWaitingImages(component, paths) {
+    try {
+      var node = component._reactInternals || component._reactInternalFiber;
+      while (node && !(node.memoizedProps && node.memoizedProps.store && node.memoizedProps.store.dispatch)) node = node.return;
+      if (!node) return;
+      var store = node.memoizedProps.store;
+      store
+        .getState()
+        .entryDraft.getIn(["entry", "mediaFiles"])
+        .forEach(function (file) {
+          if (file.get("draft") && paths.indexOf(file.get("path")) !== -1)
+            store.dispatch({ type: "REMOVE_DRAFT_ENTRY_MEDIA_FILE", payload: { id: file.get("id") } });
+        });
+    } catch (e) {
+      console.warn("Panel: could not drop the images of an earlier run.", e);
+    }
+  }
+
+  function figurePaths(cell) {
+    return (cell.figures || []).map(function (figure) {
+      return figure.path;
+    });
   }
 
   var Python = {
@@ -825,8 +859,13 @@
       cell.code = "";
     }
     if (type === "output") cell.text = "";
-    if (type === "plot") cell.code = "";
-    if (type === "figure" || type === "plot") {
+    if (type === "plot") {
+      cell.code = "";
+      cell.figures = []; // { path, caption, args }
+      cell.size = "";
+      cell.grid = true;
+    }
+    if (type === "figure") {
       cell.path = "";
       cell.caption = "";
       cell.size = "";
@@ -853,10 +892,24 @@
       if (joined) cells.push(newCell("text", { text: joined }));
       text = [];
     };
+    var inGrid = false;
     var rawOpen = /^\{%-?\s*raw\s*-?%\}\s*$/;
     var rawClose = /^\{%-?\s*endraw\s*-?%\}\s*$/;
     for (var i = 0; i < lines.length; i++) {
-      // a Python plot: its code, folded, right after the figure it drew
+      // the figures of a Python plot, two per row
+      if (/^<div class="figure-grid">\s*$/.test(lines[i])) {
+        var grid = lines
+          .slice(i + 1)
+          .join("\n")
+          .match(/^((?:[ \t]*\n|\{%-?\s*include\s+figure\.liquid\s[^\n]*grafica-[^\n]*\n)+)<\/div>\s*\n<details class="figure-code">/);
+        if (grid) {
+          flush();
+          inGrid = true;
+          lines.splice(i + grid[1].split("\n").length, 1);
+          continue;
+        }
+      }
+      // a Python plot: its code, folded, right after the figures it drew
       if (/^<details class="figure-code">\s*$/.test(lines[i])) {
         var stop = i + 1;
         while (stop < lines.length && !/^<\/details>\s*$/.test(lines[stop])) stop += 1;
@@ -867,10 +920,21 @@
         if (stop < lines.length && inside) {
           flush();
           var last = cells[cells.length - 1];
-          if (last && last.type === "figure" && PLOT_NAME.test(last.path)) {
-            last.type = "plot";
-            last.code = inside[2];
-          } else cells.push(newCell("plot", { code: inside[2] }));
+          var run = last && last.type === "figure" ? plotRun(last.path) : "";
+          var drawn = [];
+          while (run && cells.length && cells[cells.length - 1].type === "figure" && plotRun(cells[cells.length - 1].path) === run)
+            drawn.unshift(cells.pop());
+          cells.push(
+            newCell("plot", {
+              code: inside[2],
+              size: drawn.length ? drawn[0].size : "",
+              grid: drawn.length < 2 || inGrid,
+              figures: drawn.map(function (figure) {
+                return { path: figure.path, caption: figure.caption, args: figure.args };
+              }),
+            })
+          );
+          inGrid = false;
           i = stop;
           continue;
         }
@@ -965,9 +1029,14 @@
         if (cell.type === "output") return cell.text.trim() ? fenced("output", cell.text) : "";
         if (cell.type === "figure") return figureTag(cell);
         if (cell.type === "plot") {
-          if (!cell.code.trim()) return figureTag(cell);
-          var folded = '<details class="figure-code">\n' + PLOT_SUMMARY + "\n\n" + fenced("python", cell.code) + "\n\n</details>";
-          return [figureTag(cell), folded].filter(Boolean).join("\n\n");
+          var several = cell.figures.length > 1;
+          var tags = cell.figures.map(function (figure) {
+            return figureTag(Object.assign({ size: several && cell.grid ? "" : cell.size }, figure));
+          });
+          if (!cell.code.trim()) return tags.join("\n\n");
+          if (several && cell.grid) tags = ['<div class="figure-grid">'].concat(tags, "</div>");
+          tags.push('<details class="figure-code">\n' + PLOT_SUMMARY + "\n\n" + fenced("python", cell.code) + "\n\n</details>");
+          return tags.join("\n\n");
         }
         if (cell.type === "pdf") {
           if (!cell.path) return "";
@@ -1165,6 +1234,7 @@
       var cell = this.state.cells[index];
       var filled = (cell.text || cell.code || cell.path || "").trim();
       if (filled && !window.confirm("¿Borrar esta celda de " + KINDS[cell.type].toLowerCase() + "?")) return;
+      if (cell.type === "plot") dropWaitingImages(this, figurePaths(cell));
       var cells = this.state.cells.slice();
       cells.splice(index, 1);
       this.setCells(cells);
@@ -1185,7 +1255,7 @@
       });
     },
 
-    // Run a plot cell and keep its figure. runs[id] = { busy, status, error, output, note, png }
+    // Run a plot cell and keep its figures. runs[id] = { busy, status, error, output, note, urls }
     setRun: function (id, run) {
       if (this.gone) return;
       this.setState(function (state) {
@@ -1203,33 +1273,53 @@
     runPlot: function (cell) {
       var self = this;
       var code = cell.code || "";
-      var previous = (this.state.runs[cell.id] || {}).png;
+      var previous = (this.state.runs[cell.id] || {}).urls;
       if (!code.trim()) return;
-      this.setRun(cell.id, { busy: true, status: "Esperando…", png: previous });
-      Python.run(code, function (status) {
-        self.setRun(cell.id, { busy: true, status: status, png: previous });
-      }).then(function (result) {
+      var busy = function (status) {
+        self.setRun(cell.id, { busy: true, status: status, urls: previous });
+      };
+      busy("Esperando…");
+      Python.run(code, busy).then(function (result) {
         if (self.gone) return;
-        if (!result.ok) return self.setRun(cell.id, { error: result.error, output: result.output, png: previous });
-        if (!result.png)
-          return self.setRun(cell.id, {
-            error: "El código corrió, pero no dibujó ninguna figura de Matplotlib.",
-            output: result.output,
-            png: previous,
-          });
-        var name = "grafica-" + codeFingerprint(code) + "-" + Date.now().toString(36) + ".png";
-        var file = new File([result.png], name, { type: "image/png" });
-        self.setRun(cell.id, { busy: true, status: "Añadiendo la imagen…", png: previous });
-        // the image joins the entry, like an uploaded one: it is saved together with the text
-        return Promise.resolve(self.props.onPersistMedia(file, { field: self.props.field })).then(function () {
-          if (self.gone) return;
-          self.setRun(cell.id, {
-            output: result.output,
-            png: URL.createObjectURL(file),
-            note: result.figures > 1 ? "El código dibujó " + result.figures + " figuras; se usa la última. Pon cada una en su celda." : "",
-          });
-          self.update(cell.id, { path: "assets/img/posts/" + name });
+        if (result.ok && !result.pngs.length)
+          result = { error: "El código corrió, pero no dibujó ninguna gráfica de Matplotlib.", output: result.output };
+        if (result.error) return self.setRun(cell.id, { error: result.error, output: result.output, urls: previous });
+        busy(result.pngs.length > 1 ? "Añadiendo las imágenes…" : "Añadiendo la imagen…");
+        var run = "grafica-" + codeFingerprint(code) + "-" + Date.now().toString(36);
+        var files = result.pngs.map(function (png, i) {
+          return new File([png], run + (result.pngs.length > 1 ? "-" + (i + 1) : "") + ".png", { type: "image/png" });
         });
+        // the images join the entry, like uploaded ones: they are saved together with the text
+        return files
+          .reduce(function (chain, file) {
+            return chain.then(function () {
+              return self.props.onPersistMedia(file, { field: self.props.field });
+            });
+          }, Promise.resolve())
+          .then(function () {
+            if (self.gone) return;
+            self.setRun(cell.id, {
+              output: result.output,
+              urls: files.map(function (file) {
+                return URL.createObjectURL(file);
+              }),
+              note:
+                result.figures > files.length
+                  ? "El código dibujó " + result.figures + " gráficas; se guardaron las primeras " + files.length + "."
+                  : "",
+            });
+            // captions already written stay with the figure in the same place
+            var now = self.state.cells.find(function (other) {
+              return other.id === cell.id;
+            });
+            var before = (now && now.figures) || [];
+            if (now) dropWaitingImages(self, figurePaths(now));
+            self.update(cell.id, {
+              figures: files.map(function (file, i) {
+                return Object.assign({ caption: "", args: {} }, before[i], { path: "assets/img/posts/" + file.name });
+              }),
+            });
+          });
       });
     },
 
@@ -1361,7 +1451,7 @@
               type: "button",
               className: "cells-add-btn",
               title: "Ejecutar este código y mostrar la gráfica, con el código plegado debajo",
-              onClick: () => self.update(cell.id, { type: "plot", path: "", caption: "", size: "", args: {} }),
+              onClick: () => self.update(cell.id, { type: "plot", figures: [], size: "", grid: true }),
             },
             "Convertir en gráfica"
           )
@@ -1434,14 +1524,27 @@
       } else if (cell.type === "code") {
         bodyParts.push(this.textarea(cell, "code", "cell-code", "Código (no se ejecuta aquí)"));
       } else if (cell.type === "plot") {
-        var drawn = run.png || (cell.path && this.assetUrl(cell.path));
+        var figures = cell.figures;
+        var several = figures.length > 1;
         var message = run.busy
           ? run.status
           : (cell.code || "").trim() && !plotIsCurrent(cell)
-            ? cell.path
+            ? figures.length
               ? "El código cambió: ejecútalo de nuevo para actualizar la gráfica."
               : "Ejecuta el código para crear la gráfica."
             : run.note;
+        var caption = function (figure, i) {
+          return h("input", {
+            type: "text",
+            className: "cell-input",
+            placeholder: "Pie de figura (opcional, admite $LaTeX$)",
+            value: figure.caption || "",
+            onChange: (event) =>
+              self.update(cell.id, {
+                figures: figures.map((other, k) => (k === i ? Object.assign({}, other, { caption: event.target.value }) : other)),
+              }),
+          });
+        };
         bodyParts.push(
           h("div", { key: "code" }, this.textarea(cell, "code", "cell-code", "import matplotlib.pyplot as plt\n\nplt.plot([1, 4, 9])")),
           h(
@@ -1450,23 +1553,45 @@
             message ? h("p", { className: "cell-plot-note", "aria-live": "polite" }, message) : null,
             run.error ? h("pre", { className: "cell-plot-error", role: "alert" }, run.error) : null,
             run.output ? h("pre", { className: "cell-plot-output", title: "Solo se ve aquí, no en el post" }, run.output) : null,
-            cell.path ? h("img", { className: "cell-plot-image", src: drawn, alt: "Gráfica generada" }) : null,
-            cell.path
+            figures.length
               ? h(
                   "div",
-                  { className: "cell-plot-fields" },
-                  h("input", {
-                    type: "text",
-                    className: "cell-input",
-                    placeholder: "Pie de figura (opcional, admite $LaTeX$)",
-                    value: cell.caption || "",
-                    onChange: (event) => self.update(cell.id, { caption: event.target.value }),
-                  }),
-                  h(
-                    "select",
-                    { className: "cell-lang", value: cell.size || "", onChange: (event) => self.update(cell.id, { size: event.target.value }) },
-                    FIGURE_SIZES.map((pair) => h("option", { key: pair[0], value: pair[0] }, pair[1]))
+                  { className: "cell-plot-figures" + (several ? " is-several" : "") },
+                  figures.map((figure, i) =>
+                    h(
+                      "div",
+                      { key: i, className: "cell-plot-figure" },
+                      h("img", {
+                        className: "cell-plot-image",
+                        src: (run.urls && run.urls[i]) || self.assetUrl(figure.path),
+                        alt: "Gráfica generada",
+                      }),
+                      caption(figure, i)
+                    )
                   )
+                )
+              : null,
+            several
+              ? h(
+                  "select",
+                  {
+                    className: "cell-lang cell-plot-layout",
+                    value: cell.grid ? "grid" : "rows",
+                    onChange: (event) => self.update(cell.id, { grid: event.target.value === "grid" }),
+                  },
+                  h("option", { value: "grid" }, "Dos por fila"),
+                  h("option", { value: "rows" }, "Una por fila")
+                )
+              : null,
+            figures.length && (!several || !cell.grid)
+              ? h(
+                  "select",
+                  {
+                    className: "cell-lang cell-plot-layout",
+                    value: cell.size || "",
+                    onChange: (event) => self.update(cell.id, { size: event.target.value }),
+                  },
+                  FIGURE_SIZES.map((pair) => h("option", { key: pair[0], value: pair[0] }, pair[1]))
                 )
               : null
           )
