@@ -48,7 +48,7 @@ ninja.data = [{
         
           title: "Aprendizajes de finanzas personales e inversión",
         
-        description: "En este proyecto documento los aprendizajes que me deja invertir en la bolsa y conceptos clave que identfico en el camino o quisiera documentar.",
+        description: "En este proyecto documento los aprendizajes que me deja invertir en la bolsa y conceptos clave que identifico en el camino o quisiera documentar.",
         section: "Posts",
         handler: () => {
           
