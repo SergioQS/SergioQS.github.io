@@ -44,7 +44,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/bio/";
           },
-        },{id: "post-reproducción-del-artículo-quot-the-neural-compiler-quot",
+        },{id: "post-aprendizajes-de-finanzas-personales-e-inversión",
+        
+          title: "Aprendizajes de finanzas personales e inversión",
+        
+        description: "En este proyecto documento los aprendizajes que me deja invertir en la bolsa y conceptos clave que identfico en el camino o quisiera documentar.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/aprendizajes-de-finanzas-personales-e-inversion/";
+          
+        },
+      },{id: "post-reproducción-del-artículo-quot-the-neural-compiler-quot",
         
           title: "Reproducción del artículo &quot;The Neural Compiler&quot;",
         
