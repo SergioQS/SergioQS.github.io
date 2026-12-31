@@ -8,6 +8,8 @@ categories: mathematics
 related_posts: false
 citation: true
 img_id: 13
+thumbnail: /assets/img/CompPaths.jpeg # shown in the lists of posts, not on the post itself
+thumbnail_position: left
 ---
 
 Poster for my undergraduate thesis on compositional path algebras, presented at Universidad Nacional de Colombia in 2025.

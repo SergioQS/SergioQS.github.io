@@ -20,10 +20,10 @@ nav_categories: [projects, claude-projects] # a post in these categories marks t
 <section class="page-section" id="ia">
   <h2>{% include t.liquid t=site.data.i18n.categories.claude-projects %}</h2>
   <p class="page-section-intro l-es" lang="es">
-    Herramientas y experimentos que hice con ayuda de agentes de Claude. No lo oculto: me interesa ver qué se puede construir hoy con estas herramientas, y en cada proyecto explico cómo las usé.
+    Proyectos de software desarrollados usando herramientas como Claude Code.
   </p>
   <p class="page-section-intro l-en" lang="en">
-    Tools and experiments I made with the help of Claude agents. I do not hide it: I am interested in seeing what can be built today with these tools, and in each project I explain how I used them.
+    Software projects developed using tools such as Claude Code.
   </p>
   {% assign ai_posts = site.posts | where: "categories", "claude-projects" %}
   {% include post_feed.liquid posts=ai_posts %}

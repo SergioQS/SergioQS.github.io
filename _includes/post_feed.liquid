@@ -6,7 +6,7 @@
 <div class="post-feed">
   {% for post in include.posts %}
     {% if post.source == 'wolfram' %}
-      <a href="{{ post.url }}" class="post-feed-item" target="_blank" rel="noopener">
+      <a href="{{ post.url }}" class="post-feed-item {% if post.thumbnail %}has-thumb{% endif %}" target="_blank" rel="noopener">
         <div class="post-feed-body">
           <div class="post-feed-meta">
             <span class="post-feed-category" data-category="wolfram" style="color: #d9381e;">Wolfram</span>
@@ -17,13 +17,20 @@
             <p class="post-feed-desc">{{ post.summary | truncate: 120 }}</p>
           {% endif %}
         </div>
+        {% if post.thumbnail %}
+          <div class="post-feed-thumb">
+            <img src="{{ post.thumbnail | relative_url }}" alt="" loading="lazy">
+          </div>
+        {% endif %}
       </a>
       {% continue %}
     {% endif %}
     {% comment %} notebook_words: text and code of embedded notebooks (_plugins/notebooks.rb) {% endcomment %}
     {% assign words = post.content | number_of_words | plus: post.notebook_words %}
     {% assign read_time = words | divided_by: 180 | plus: 1 %}
-    <a href="{{ post.url | relative_url }}" class="post-feed-item {% if post.image %}has-thumb{% endif %}">
+    {% comment %} thumbnail: an image only for the lists; otherwise the cover image {% endcomment %}
+    {% assign thumb = post.thumbnail | default: post.image %}
+    <a href="{{ post.url | relative_url }}" class="post-feed-item {% if thumb %}has-thumb{% endif %}">
       <div class="post-feed-body">
         <div class="post-feed-meta">
           {% if include.show_kind %}
@@ -41,9 +48,16 @@
           <p class="post-feed-desc">{{ post.description | truncate: 120 }}</p>
         {% endif %}
       </div>
-      {% if post.image %}
+      {% if thumb %}
         <div class="post-feed-thumb">
-          <img src="{{ post.image | relative_url }}" alt="{{ post.title | escape }}" loading="lazy">
+          <img
+            src="{{ thumb | relative_url }}"
+            alt="{{ post.title | escape }}"
+            loading="lazy"
+            {% if post.thumbnail_position %}
+              style="object-position: {{ post.thumbnail_position }}"
+            {% endif %}
+          >
         </div>
       {% endif %}
     </a>
