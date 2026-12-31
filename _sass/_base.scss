@@ -955,6 +955,14 @@ footer.sticky-bottom {
 
       .title {
         font-weight: bolder;
+
+        a {
+          color: inherit;
+
+          &:hover {
+            color: var(--global-theme-color);
+          }
+        }
       }
 
       .author {

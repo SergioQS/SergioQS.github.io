@@ -4,7 +4,7 @@ title: Reproducción del artículo "The Neural Compiler"
 date: 2026-11-05 07:31:00-0500
 description: Se documenta todo el proceso de trabajo realizado para el proyecto
   de compiladores.
-categories: claude-projects
+categories: software-projects
 tags: Compiladores LenguajesDeProgramación
 image: https://images.unsplash.com/photo-1792718291248-f09734a68d6f?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D
 published: true

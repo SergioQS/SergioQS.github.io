@@ -32,8 +32,10 @@
           {% comment %} a full path (/assets/...) is used as it is {% endcomment %}
           {% if entry.preview contains '/assets/' %}
             {% assign entry_path = entry.preview %}
+            {% assign entry_full_size = null %}
           {% else %}
             {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
+            {% assign entry_full_size = true %}
           {% endif %}
           {%
             include figure.liquid
@@ -42,7 +44,7 @@
             sizes = "200px"
             class="preview z-depth-1 rounded"
             zoomable=true
-            avoid_scaling=true
+            avoid_scaling=entry_full_size
             alt=entry.preview
           %}
         {% endif %}
@@ -53,7 +55,13 @@
   <!-- Entry bib key -->
   <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
     <!-- Title -->
-    <div class="title">{{ entry.title }}</div>
+    <div class="title">
+      {%- if entry.url -%}
+        <a href="{{ entry.url }}" target="_blank" rel="noopener">{{ entry.title }}</a>
+      {%- else -%}
+        {{ entry.title }}
+      {%- endif -%}
+    </div>
     <!-- Author -->
     <div class="author">
       {% assign author_array_size = entry.author_array | size %}
@@ -208,6 +216,10 @@
       {% endif %}
       {% if entry.abstract %}
         <a class="abstract btn btn-sm z-depth-0" role="button">{% include t.liquid k="bib_abs" %}</a>
+      {% endif %}
+      {% comment %} url_label: name of the publisher's site, for a button to entry.url {% endcomment %}
+      {% if entry.url_label %}
+        <a href="{{ entry.url }}" class="btn btn-sm z-depth-0" role="button">{{ entry.url_label }}</a>
       {% endif %}
       {% if entry.doi %}
         <a href="https://doi.org/{{ entry.doi }}" class="btn btn-sm z-depth-0" role="button">DOI</a>
