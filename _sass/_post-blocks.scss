@@ -334,16 +334,55 @@ details.post-citation {
   }
 }
 
-// Tables written in Markdown: room below, and on phones wide ones scroll sideways
+// Tables written in Markdown: full width, a hairline under each row, quiet headers and figures that
+// line up. On phones wide ones scroll sideways.
 #markdown-content > table {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: 1.25rem;
-  overflow-x: auto;
+  width: 100%;
+  margin: 1.5rem 0 2rem;
+  font-variant-numeric: tabular-nums;
 
   th,
   td {
-    white-space: nowrap;
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid var(--global-divider-color);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  th {
+    border-bottom-color: var(--global-text-color-light);
+    color: var(--global-text-color-light);
+    font-weight: 500;
+    vertical-align: bottom;
+  }
+
+  // the first column names the row
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+    text-align: left !important; // over the alignment kramdown writes on each cell
+  }
+
+  td:first-child {
+    font-weight: 600;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  tbody tr:hover td {
+    border-bottom-color: var(--global-theme-color);
+  }
+
+  @media (max-width: 576px) {
+    display: block;
+    overflow-x: auto;
+
+    th,
+    td {
+      white-space: nowrap;
+    }
   }
 }
