@@ -17,7 +17,7 @@
   var CDT = 0.1254;
   var toPesos = (rate) => ((1 + rate) * (1 + PESO)) / (1 + DOLLAR) - 1;
   var toDollars = (rate) => ((1 + rate) * (1 + DOLLAR)) / (1 + PESO) - 1;
-  // Starting values, and how far the money sliders go, in each currency
+  // Starting values in each currency
   var CURRENCIES = {
     usd: {
       unit: "USD",
@@ -27,7 +27,6 @@
       inflation: DOLLAR,
       alternative: IB01,
       options: { ib01: IB01, cdt: toDollars(CDT) },
-      sliders: { initial: [50000, 500], contribution: [2000, 25] },
     },
     cop: {
       unit: "COP",
@@ -37,7 +36,6 @@
       inflation: PESO,
       alternative: CDT,
       options: { ib01: toPesos(IB01), cdt: CDT },
-      sliders: { initial: [200e6, 1e6], contribution: [8e6, 50000] },
     },
   };
 
@@ -114,13 +112,8 @@
 
       inputs.forEach(function (input) {
         var name = input.dataset.ci;
-        var slider = plan.sliders[name];
-        if (slider && input.type === "range") {
-          input.max = slider[0];
-          input.step = slider[1];
-        }
-        if (input === source) return; // never rewrite the box or slider being used
-        if (slider) input.value = input.type === "range" ? plan[name] : whole(plan[name]);
+        if (input === source) return; // never rewrite the box being used
+        if (input.type === "text") input.value = whole(plan[name]);
         else input.value = +(rates[name] * 100).toFixed(name === "monthly" ? 3 : 2);
       });
       root.querySelectorAll("[data-ci-currency]").forEach(function (button) {
@@ -153,12 +146,12 @@
 
       // chart: usual (linear) scale, on narrow screens in a smaller box so its text stays readable
       var narrow = (chart.clientWidth || 680) < 520;
-      var box = { width: narrow ? 380 : 680, right: narrow ? 366 : 662, top: 34, bottom: 288 };
+      var box = { width: narrow ? 380 : 680, right: narrow ? 366 : 662, top: 26, bottom: 164 };
       var highest = 0;
       for (var m = 0; m <= YEARS * 4; m++) highest = Math.max(highest, totalAt(m / 4));
       highest = highest || 1;
       var magnitude = Math.pow(10, Math.floor(Math.log10(highest / 4)));
-      var step = [1, 2, 2.5, 5, 10].map((k) => k * magnitude).find((k) => highest / k <= 5);
+      var step = [1, 2, 2.5, 5, 10].map((k) => k * magnitude).find((k) => highest / k <= 4);
       var top = Math.ceil(highest / step) * step;
       box.left = 16 + 7 * Math.max(5, axisLabel(top).length, axisLabel(step).length);
       var x = (t) => box.left + (t / YEARS) * (box.right - box.left);
@@ -171,7 +164,7 @@
       }
       for (var t = 0; t <= YEARS; t += narrow ? 10 : 5) {
         var last = t === YEARS;
-        svg += '<text x="' + x(t) + '" y="308" text-anchor="' + (last ? "end" : "middle") + '">';
+        svg += '<text x="' + x(t) + '" y="181" text-anchor="' + (last ? "end" : "middle") + '">';
         svg += t + (last ? (en ? " years" : " años") : "") + "</text>";
       }
       var line = "";
@@ -196,7 +189,7 @@
         svg += '<text class="ci-total" x="' + (x(mark) + (side === "end" ? 4 : -4)) + '" y="' + (at - 13) + '" text-anchor="';
         svg += side + '">' + money(totalAt(mark)) + "</text>";
       });
-      chart.setAttribute("viewBox", "0 0 " + box.width + " 316");
+      chart.setAttribute("viewBox", "0 0 " + box.width + " 186");
       chart.innerHTML = svg;
       chart.box = box;
       chart.setAttribute(
@@ -209,7 +202,13 @@
       if (!plan.initial && !plan.contribution) {
         note.textContent = en ? "Set a starting capital or a monthly contribution." : "Pon un capital inicial o un aporte mensual.";
       } else if (year === null) {
-        note.textContent = en ? "Move over or tap the chart to see any year." : "Pasa el cursor o toca la gráfica para ver cualquier año.";
+        note.textContent = en
+          ? narrow
+            ? "Tap to see a year"
+            : "Move over or tap the chart to see any year"
+          : narrow
+            ? "Toca para ver un año"
+            : "Pasa el cursor o toca la gráfica para ver cualquier año";
       } else {
         note.textContent = (en ? "Year " : "Año ") + year + ": " + money(totalAt(year)) + " " + plan.unit;
       }
@@ -262,11 +261,11 @@
         if (!(value >= 0)) return;
         value = Math.min(value, MAX[name]);
         if (name === "monthly") plan.yearly = Math.pow(1 + value / 100, 12) - 1;
-        else plan[name] = plan.sliders[name] ? value : value / 100;
+        else plan[name] = input.type === "text" ? value : value / 100;
         draw(input);
       });
       input.addEventListener("change", function () {
-        draw(input.type === "range" ? input : null);
+        draw();
       });
     });
     root.querySelectorAll("[data-ci-currency]").forEach(function (button) {

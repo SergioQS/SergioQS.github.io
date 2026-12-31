@@ -10,39 +10,49 @@
     <button type="button" data-ci-currency="usd">{% include t.liquid es="Dólares (USD)" en="Dollars (USD)" %}</button>
     <button type="button" data-ci-currency="cop">{% include t.liquid es="Pesos (COP)" en="Pesos (COP)" %}</button>
   </div>
-  <div class="ci-row">
-    <label for="ci-initial" id="ci-initial-label">{% include t.liquid es="Capital inicial" en="Starting capital" %}</label>
-    <input type="range" min="0" max="50000" step="500" data-ci="initial" aria-labelledby="ci-initial-label">
-    <span class="ci-number"
-      ><span data-ci-unit></span> <input type="text" inputmode="numeric" autocomplete="off" id="ci-initial" data-ci="initial"
-    ></span>
-  </div>
-  <div class="ci-row">
-    <label for="ci-contribution" id="ci-contribution-label">{% include t.liquid es="Aporte mensual" en="Monthly contribution" %}</label>
-    <input type="range" min="0" max="2000" step="25" data-ci="contribution" aria-labelledby="ci-contribution-label">
-    <span class="ci-number"
-      ><span data-ci-unit></span> <input type="text" inputmode="numeric" autocomplete="off" id="ci-contribution" data-ci="contribution"
-    ></span>
-  </div>
-  <div class="ci-row">
-    <label for="ci-monthly" id="ci-monthly-label">{% include t.liquid es="Rendimiento mensual" en="Monthly return" %}</label>
-    <input type="range" min="0" max="7" step="0.1" data-ci="monthly" aria-labelledby="ci-monthly-label">
-    <span class="ci-number"><input type="number" id="ci-monthly" min="0" max="7" step="any" data-ci="monthly"> %</span>
-  </div>
-  <div class="ci-row">
-    <label for="ci-yearly" id="ci-yearly-label">{% include t.liquid es="Rendimiento anual" en="Yearly return" %}</label>
-    <input type="range" min="0" max="125" step="0.5" data-ci="yearly" aria-labelledby="ci-yearly-label">
-    <span class="ci-number"><input type="number" id="ci-yearly" min="0" max="125.22" step="any" data-ci="yearly"> %</span>
-  </div>
-  <div class="ci-row">
-    <label for="ci-inflation" id="ci-inflation-label">{% include t.liquid es="Inflación anual" en="Yearly inflation" %}</label>
-    <input type="range" min="0" max="20" step="0.1" data-ci="inflation" aria-labelledby="ci-inflation-label">
-    <span class="ci-number"><input type="number" id="ci-inflation" min="0" max="20" step="any" data-ci="inflation"> %</span>
-  </div>
-  <div class="ci-row">
-    <label for="ci-alternative" id="ci-alternative-label">{% include t.liquid es="Alternativa segura" en="Safe alternative" %}</label>
-    <input type="range" min="0" max="20" step="0.1" data-ci="alternative" aria-labelledby="ci-alternative-label">
-    <span class="ci-number"><input type="number" id="ci-alternative" min="0" max="20" step="any" data-ci="alternative"> %</span>
+  <div class="ci-fields">
+    <div class="ci-field">
+      <label for="ci-initial">{% include t.liquid es="Capital inicial" en="Starting capital" %}</label>
+      <span class="ci-number">
+        <input type="text" inputmode="numeric" autocomplete="off" id="ci-initial" data-ci="initial">
+        <span data-ci-unit></span>
+      </span>
+    </div>
+    <div class="ci-field">
+      <label for="ci-contribution">{% include t.liquid es="Aporte mensual" en="Monthly contribution" %}</label>
+      <span class="ci-number">
+        <input type="text" inputmode="numeric" autocomplete="off" id="ci-contribution" data-ci="contribution">
+        <span data-ci-unit></span>
+      </span>
+    </div>
+    <div class="ci-field">
+      <label for="ci-monthly">{% include t.liquid es="Rendimiento mensual" en="Monthly return" %}</label>
+      <span class="ci-number">
+        <input type="number" id="ci-monthly" min="0" max="7" step="any" data-ci="monthly">
+        <span>%</span>
+      </span>
+    </div>
+    <div class="ci-field">
+      <label for="ci-yearly">{% include t.liquid es="Rendimiento anual" en="Yearly return" %}</label>
+      <span class="ci-number">
+        <input type="number" id="ci-yearly" min="0" max="125.22" step="any" data-ci="yearly">
+        <span>%</span>
+      </span>
+    </div>
+    <div class="ci-field">
+      <label for="ci-inflation">{% include t.liquid es="Inflación anual" en="Yearly inflation" %}</label>
+      <span class="ci-number">
+        <input type="number" id="ci-inflation" min="0" max="20" step="any" data-ci="inflation">
+        <span>%</span>
+      </span>
+    </div>
+    <div class="ci-field">
+      <label for="ci-alternative">{% include t.liquid es="Alternativa segura" en="Safe alternative" %}</label>
+      <span class="ci-number">
+        <input type="number" id="ci-alternative" min="0" max="20" step="any" data-ci="alternative">
+        <span>%</span>
+      </span>
+    </div>
   </div>
   <div class="ci-options">
     <button type="button" data-ci-alternative="ib01">
@@ -54,10 +64,11 @@
       <span data-ci-rate></span>
     </button>
   </div>
-  <p class="ci-verdict" aria-live="polite" aria-atomic="true"></p>
-  <p class="ci-title">{% include t.liquid es="Total en dinero de hoy" en="Total in today's money" %} (<span data-ci-unit></span>)</p>
+  <div class="ci-head">
+    <p class="ci-title">{% include t.liquid es="Total en dinero de hoy" en="Total in today's money" %} (<span data-ci-unit></span>)</p>
+    <p class="ci-year"></p>
+  </div>
   <svg class="ci-chart" role="img"></svg>
-  <p class="ci-year"></p>
   <table class="ci-table">
     <thead>
       <tr>
@@ -69,7 +80,11 @@
     </thead>
     <tbody></tbody>
   </table>
-  <ul class="ci-notes"></ul>
+  <p class="ci-verdict" aria-live="polite" aria-atomic="true"></p>
+  <details class="ci-how">
+    <summary>{% include t.liquid es="Cómo funciona" en="How it works" %}</summary>
+    <ul class="ci-notes"></ul>
+  </details>
   <noscript>{% include t.liquid es="Este visualizador necesita JavaScript." en="This tool needs JavaScript." %}</noscript>
 </div>
 <script defer src="{{ '/assets/js/compound-interest.js' | relative_url | bust_file_cache }}"></script>
